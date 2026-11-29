@@ -185,6 +185,22 @@ header,#view{padding-left:16px;padding-right:16px}
 #lyr p{font-size:calc(var(--ls)*.85)}
 }
 .mob{display:none}
+@media(max-width:700px){
+html,body,#app{height:100dvh}#np{height:100dvh}
+header{flex-wrap:wrap;gap:8px;padding:12px 14px 6px}#q{flex:1 1 100%;order:-1}header .btn{flex:1;padding:10px 6px;font-size:13px}
+#view{padding:4px 12px 30px}#view h1{font-size:24px;margin:8px 0 2px}.sub{gap:6px;font-size:13px}.sub .btn{padding:8px 12px;font-size:13px}
+#nav{overflow-x:auto;gap:2px;scrollbar-width:none}#nav button{flex:none;padding:10px 14px;font-size:13px}
+.row{grid-template-columns:44px 1fr auto;gap:10px;padding:6px 4px}.row .rx .ib{width:36px;height:36px}
+.grid,.grid2{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#bar{bottom:58px;height:62px;border-radius:18px}.bi .art{width:42px}#bt{font-size:14px}
+.card{padding:14px}.card label{flex-wrap:wrap;gap:6px}.card select,.card input[type=range]{max-width:100%}input.v{height:96px;width:18px}.eq{gap:0}
+.lh{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.lh .btn{flex:none}
+#np{padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom))}
+.npl h2{font-size:21px}.stage{width:min(76vw,36vh)}
+.ex{gap:2px}.ex .ib{padding:0 9px;min-width:34px;height:34px;font-size:11px}.tr{gap:2px}.tr .j{padding:0 4px;font-size:10px}.tr .ib{width:38px;height:38px}.tr .pp{width:48px;height:48px}
+#lyr{padding:20vh 0}#lyr p{font-size:calc(var(--ls)*.8)}
+.modal{padding:8px}.mbox{padding:14px;max-height:92dvh}.mf{flex-wrap:wrap}
+}
 </style>
 </head>
 <body>
@@ -286,7 +302,7 @@ const settings=()=>{const all={...PRE,...D.custom};return`<h1>Settings</h1><sect
 <section class="card"><h3>Playback</h3><label>Jump interval (seconds)<select data-s="jump">${opt([5,10,15,30],D.jump)}</select></label>${chk('comp','Loudness leveling')}<label>Balance<input type="range" data-s="pan" min="-1" max="1" step=".05" value="${D.pan}"></label></section>
 <section class="card"><h3>Equalizer</h3><label>Preset<select id="eqp">${opt(Object.keys(all),D.eqn)}${D.eqn=='Custom'?'<option selected>Custom</option>':''}</select></label><div class="eq">${D.eq.map((g,i)=>`<div class="eb"><input class="v" type="range" data-e="${i}" min="-12" max="12" step=".5" value="${g}" aria-label="${EQL[i]} Hz"><span>${EQL[i]}</span></div>`).join('')}</div><div class="sub" style="margin:12px 0 0"><button class="btn" data-a="eqsave">Save as preset</button><button class="btn" data-a="eqdel">Delete preset</button></div></section>
 <section class="card"><h3>Backup</h3><div class="sub" style="margin:0"><button class="btn" data-a="exp">Export JSON</button><button class="btn" data-a="imp">Import JSON</button></div><div class="sub" style="margin:10px 0 0;font-size:12px">Backups hold playlists, favorites, lyrics, settings and play counts. Audio files stay in this browser; re-add files to match saved lyrics automatically.</div></section>
-<section class="card"><h3>App</h3><label>Version<b>8</b></label><div class="sub" style="margin:10px 0 0"><button class="btn" data-a="force">Force update</button></div><div class="sub" style="margin:8px 0 0;font-size:12px">Clears the app cache and reloads the latest files. Your library, playlists and lyrics are kept.</div></section>
+<section class="card"><h3>App</h3><label>Version<b>9</b></label><div class="sub" style="margin:10px 0 0"><button class="btn" data-a="force">Force update</button></div><div class="sub" style="margin:8px 0 0;font-size:12px">Clears the app cache and reloads the latest files. Your library, playlists and lyrics are kept.</div></section>
 <section class="card"><h3>Keyboard shortcuts</h3><div class="ks">${KS.map(([k,n])=>`<span><kbd>${k}</kbd> ${n}</span>`).join('')}</div></section>`};
 const KS=[['Space','Play / pause'],['← →','Seek by jump interval'],['Shift ← →','Previous / next'],['↑ ↓','Volume'],['M','Mute'],['L','Lyrics view'],['/','Search'],['F','Favorite'],['S','Shuffle'],['R','Repeat'],['A','Set A-B loop'],['[ ]','Speed down / up'],['N','Now playing'],['?','Shortcuts']];
 /* ---------- audio engine ---------- */
