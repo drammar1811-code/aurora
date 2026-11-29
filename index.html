@@ -167,6 +167,7 @@ html[data-dense="1"] .row:not(.gc){padding:2px 10px;grid-template-columns:34px 1
 #sl p{font-size:15px;font-weight:700;opacity:.4;padding:4px 0;color:var(--tx)}#sl p.on{opacity:1;color:var(--ac);font-size:18px}
 @media(min-width:1100px){#app{grid-template-columns:216px minmax(0,1fr) 320px}#side{display:flex}}
 @media(pointer:coarse){.ib{width:42px;height:42px}.btn{padding:12px 18px}}
+#nl{display:none}
 @media(max-width:900px){
 #app{grid-template-columns:minmax(0,1fr);padding-bottom:150px}
 #nav{position:fixed;z-index:6;left:0;right:0;bottom:0;flex-direction:row;padding:8px 10px max(8px,env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(20px);border-top:1px solid var(--ln)}
@@ -179,8 +180,7 @@ header,#view{padding-left:16px;padding-right:16px}
 .bx input,.bx .ib:not(.pp):not(.mob){display:none}.bx .mob{display:grid}
 #np{padding:max(12px,env(safe-area-inset-top)) 16px 14px}
 .npw{grid-template-columns:1fr;gap:0;overflow:hidden}
-.npl{display:flex}.npr{display:none}
-#np.sl .npl{display:none}#np.sl .npr{display:flex}
+.npw{align-items:stretch}.npl{display:flex;justify-content:center}.npr{display:none;height:100%}#np.sl .npl,#np.lf .npl{display:none}#np.sl .npr,#np.lf .npr{display:flex}.npt .mob{display:inline-flex;align-items:center}#nl{display:block;text-align:center;color:var(--ac);font-weight:700;min-height:1.5em;padding:0 12px;cursor:pointer}.lh{gap:6px}
 .stage{width:min(80vw,40vh)}
 #lyr p{font-size:calc(var(--ls)*.85)}
 }
@@ -203,7 +203,7 @@ header,#view{padding-left:16px;padding-right:16px}
 <section id="np" hidden>
 <div class="npbg"></div>
 <div class="npt"><button class="ib" data-a="npclose" aria-label="Close">▾</button><div class="ex"><button class="ib" data-a="fs">Fullscreen</button><button class="ib" data-a="help">Shortcuts</button><button class="ib mob" data-a="lyrtab">Lyrics</button></div></div>
-<div class="npw"><div class="npl"><div class="stage"><div id="npart"></div><video id="m" playsinline></video><canvas id="viz"></canvas></div><h2 id="nt"></h2><p id="na"></p></div>
+<div class="npw"><div class="npl"><div class="stage"><div id="npart"></div><video id="m" playsinline></video><canvas id="viz"></canvas></div><h2 id="nt"></h2><p id="na"></p><p id="nl" data-a="lyrtab"></p></div>
 <div class="npr"><div class="lh"><span>Sync</span><button class="btn" data-a="lo-">-0.1s</button><b id="lov">0.0s</b><button class="btn" data-a="lo+">+0.1s</button><button class="btn" data-a="lm">A-</button><button class="btn" data-a="lp">A+</button><button class="btn pri" data-a="lrclib">Find online</button><button class="btn" data-a="edit" id="eb">Edit</button><button class="btn" data-a="stamp" id="stb" hidden>Stamp time</button><button class="btn" data-a="ltools">Tools</button></div><div id="lyr"></div><textarea id="le" hidden placeholder="Paste synced lyrics ([01:23.45] line) or plain text. Ctrl+Enter stamps the current playback time on the line"></textarea></div></div>
 <div class="npc"><div class="bt"><span class="cur">0:00</span><div class="seek"><i></i><b class="ma"></b><b class="mb"></b><u></u></div><span class="rem">-0:00</span></div>
 <div class="tr"><button class="ib" data-a="shuffle" id="sh"></button><button class="ib" data-a="prev"></button><button class="ib j" data-a="back"></button><button class="ib pp" data-a="play"></button><button class="ib j" data-a="fwd"></button><button class="ib" data-a="next"></button><button class="ib" data-a="repeat" id="rp"></button></div>
@@ -286,6 +286,7 @@ const settings=()=>{const all={...PRE,...D.custom};return`<h1>Settings</h1><sect
 <section class="card"><h3>Playback</h3><label>Jump interval (seconds)<select data-s="jump">${opt([5,10,15,30],D.jump)}</select></label>${chk('comp','Loudness leveling')}<label>Balance<input type="range" data-s="pan" min="-1" max="1" step=".05" value="${D.pan}"></label></section>
 <section class="card"><h3>Equalizer</h3><label>Preset<select id="eqp">${opt(Object.keys(all),D.eqn)}${D.eqn=='Custom'?'<option selected>Custom</option>':''}</select></label><div class="eq">${D.eq.map((g,i)=>`<div class="eb"><input class="v" type="range" data-e="${i}" min="-12" max="12" step=".5" value="${g}" aria-label="${EQL[i]} Hz"><span>${EQL[i]}</span></div>`).join('')}</div><div class="sub" style="margin:12px 0 0"><button class="btn" data-a="eqsave">Save as preset</button><button class="btn" data-a="eqdel">Delete preset</button></div></section>
 <section class="card"><h3>Backup</h3><div class="sub" style="margin:0"><button class="btn" data-a="exp">Export JSON</button><button class="btn" data-a="imp">Import JSON</button></div><div class="sub" style="margin:10px 0 0;font-size:12px">Backups hold playlists, favorites, lyrics, settings and play counts. Audio files stay in this browser; re-add files to match saved lyrics automatically.</div></section>
+<section class="card"><h3>App</h3><label>Version<b>8</b></label><div class="sub" style="margin:10px 0 0"><button class="btn" data-a="force">Force update</button></div><div class="sub" style="margin:8px 0 0;font-size:12px">Clears the app cache and reloads the latest files. Your library, playlists and lyrics are kept.</div></section>
 <section class="card"><h3>Keyboard shortcuts</h3><div class="ks">${KS.map(([k,n])=>`<span><kbd>${k}</kbd> ${n}</span>`).join('')}</div></section>`};
 const KS=[['Space','Play / pause'],['← →','Seek by jump interval'],['Shift ← →','Previous / next'],['↑ ↓','Volume'],['M','Mute'],['L','Lyrics view'],['/','Search'],['F','Favorite'],['S','Shuffle'],['R','Repeat'],['A','Set A-B loop'],['[ ]','Speed down / up'],['N','Now playing'],['?','Shortcuts']];
 /* ---------- audio engine ---------- */
@@ -356,7 +357,7 @@ function parseLrc(s){const out=[];let sync=false;for(const ln of(s||'').split(/\
 if(ts.length){sync=true;ts.forEach(m=>out.push({t:+m[1]*60+parseFloat(m[2].replace(':','.')),x:tx}))}else if(!/^\[(ar|ti|al|by|offset|length|re|ve):/i.test(ln.trim()))out.push({t:null,x:ln.trim()})}
 return{sync,lines:sync?out.filter(l=>l.t!=null).sort((a,b)=>a.t-b.t):out}}
 const lp=id=>LP[id]??=parseLrc(L[id]);
-function side(pr,k){const e=$('#sl');if(e)e.innerHTML=pr&&pr.sync&&k>=0?[k-1,k,k+1].map((i,j)=>`<p class="${j==1?'on':''}" dir="auto">${esc(pr.lines[i]?pr.lines[i].x:'')}</p>`).join(''):''}
+function side(pr,k){const nl=$('#nl');if(nl)nl.textContent=pr&&pr.sync&&k>=0&&pr.lines[k]?(pr.lines[k].x||'♪'):'';const e=$('#sl');if(e)e.innerHTML=pr&&pr.sync&&k>=0?[k-1,k,k+1].map((i,j)=>`<p class="${j==1?'on':''}" dir="auto">${esc(pr.lines[i]?pr.lines[i].x:'')}</p>`).join(''):''}
 function renderLy(){const el=$('#lyr'),p=lp(D.cur);li=-1;side(p,-1);el.className=p.sync?'sync':'';el.innerHTML=p.lines.length?p.lines.map((l,i)=>`<p dir="auto" data-i="${i}"${l.t!=null?` data-t="${l.t}"`:''}>${esc(l.x)||(p.sync?'♪':'&nbsp;')}</p>`).join(''):'<div class="empty" style="margin:0 8px">No lyrics for this track.<br>Load an .lrc or .txt file, or press Edit to paste your own.</div>';el.scrollTop=0;upd()}
 function setLy(id,text,quiet){if(text.trim()){L[id]=text;idb('lyrics','put',text,id)}else{delete L[id];idb('lyrics','delete',id)}delete LP[id];const t=T.get(id);if(t)delete t._h;if(id==D.cur)renderLy();if(!quiet)toast(text.trim()?'Lyrics saved':'Lyrics removed')}
 const lyEdit=()=>{const e=$('#le'),editing=!e.hidden;if(editing){setLy(D.cur,e.value)}else{if(!D.cur)return toast('Play a track first');e.value=L[D.cur]||''}e.hidden=editing;$('#lyr').hidden=!editing;$('#eb').textContent=editing?'Edit':'Save';$('#stb').hidden=editing};
@@ -420,8 +421,8 @@ up:(e,id,i)=>mv(i,-1),dn:(e,id,i)=>mv(i,1),rm:(e,id,i)=>rmAt(i),queue:()=>{npo(0
 speed:el=>menuAt(el,[.5,.75,1,1.25,1.5,1.75,2].map(s=>[s+'x',()=>setSpd(s)])),sleep:el=>menuAt(el,[['Off',()=>setSl(null)],...[15,30,45,60].map(m=>[m+' minutes',()=>setSl({end:Date.now()+m*6e4})]),['End of this track',()=>setSl('track')],['End of queue',()=>setSl('queue')]]),
 viz:()=>{const m=['bars','mirror','dots','wave','radial','off'];D.viz=m[(m.indexOf(D.viz)+1)%6];ui();save();if(D.viz=='off')cv.getContext('2d').clearRect(0,0,cv.width,cv.height)},
 lm:()=>{D.lsz=Math.max(18,D.lsz-3);apply();save()},lp:()=>{D.lsz=Math.min(56,D.lsz+3);apply();save()},'lo-':()=>lo(-.1),'lo+':()=>lo(.1),load:()=>$('#fl').click(),edit:lyEdit,gback:()=>go(V.n),
-lrclib:lfOpen,lfclose:()=>$('#lf').hidden=true,lfgo:lfGo,lfuse:el=>lfUse(+el.dataset.k),ltools,stamp,lfocus:()=>np.classList.toggle('lf'),lyrtab:()=>np.classList.toggle('sl'),
-add:()=>$('#fi').click(),vw:()=>{D.view=D.view=='grid'?'list':'grid';save();render()},noacc:()=>{D.accent='';apply();save();render()},addurl:addUrl,addf:()=>$('#fd').click(),playall:()=>V.ids.length&&play(V.ids,0),shufall:()=>{if(!V.ids.length)return;D.shuffle=1;play(V.ids,Math.random()*V.ids.length|0)},
+lrclib:lfOpen,lfclose:()=>$('#lf').hidden=true,lfgo:lfGo,lfuse:el=>lfUse(+el.dataset.k),ltools,stamp,lfocus:()=>np.classList.toggle('lf'),lyrtab:()=>{np.classList.toggle('sl');$$('[data-a=lyrtab]').forEach(b=>{if(b.tagName=='BUTTON')b.textContent=np.classList.contains('sl')?'Cover':'Lyrics'})},
+add:()=>$('#fi').click(),force:async()=>{toast('Updating...');try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}location.replace(location.pathname+'?v='+Date.now())},vw:()=>{D.view=D.view=='grid'?'list':'grid';save();render()},noacc:()=>{D.accent='';apply();save();render()},addurl:addUrl,addf:()=>$('#fd').click(),playall:()=>V.ids.length&&play(V.ids,0),shufall:()=>{if(!V.ids.length)return;D.shuffle=1;play(V.ids,Math.random()*V.ids.length|0)},
 newpl:()=>{const k=newPl();k&&go('pl',k)},renpl:()=>{const n=(prompt('Rename playlist',D.pls[V.pl].n)||'').trim();if(n){D.pls[V.pl].n=n;save();render()}},delpl:()=>{if(confirm('Delete this playlist? Tracks stay in your library.')){delete D.pls[V.pl];save();go('pl')}},pl0:()=>go('pl'),
 clearq:()=>{D.q=D.cur?[D.cur]:[];D.qi=D.cur?0:-1;save();render()},exp,imp:()=>$('#fb').click(),help:()=>toast('Shortcuts are listed in Settings'),
 fs:()=>{const d=document,r=d.documentElement;(d.fullscreenElement||d.webkitFullscreenElement)?(d.exitFullscreen||d.webkitExitFullscreen).call(d):(r.requestFullscreen||r.webkitRequestFullscreen)?.call(r)},
@@ -438,7 +439,7 @@ document.addEventListener('pointerdown',e=>{const s=e.target.closest('.seek');if
 document.addEventListener('pointermove',e=>{const s=e.target.closest('.seek');if(s){const u=s.querySelector('u'),p=pos(e,s);u.style.left=p*100+'%';u.textContent=fmt(p*(M.duration||0))}if(drag&&isFinite(M.duration)&&M.duration){M.currentTime=pos(e,drag)*M.duration;upd()}});
 document.addEventListener('pointerup',()=>drag=null);
 /* keyboard */
-const KB={' ':toggle,ArrowLeft:e=>e.shiftKey?step(-1):jump(-D.jump),ArrowRight:e=>e.shiftKey?step(1):jump(D.jump),ArrowUp:()=>vol(.05),ArrowDown:()=>vol(-.05),m:mute,l:()=>{if(np.hidden)npo(1);else np.classList.toggle('lf')},'/':()=>$('#q').focus(),f:()=>fav(D.cur),s:shuf,r:rep,a:abBtn,n:()=>npo(),'?':()=>{go('set')},'[':()=>setSpd(D.speed-.25),']':()=>setSpd(D.speed+.25),Escape:()=>{$('#menu').hidden=true;if(!$('#lf').hidden){$('#lf').hidden=true;return}npo(0)}};
+const KB={' ':toggle,ArrowLeft:e=>e.shiftKey?step(-1):jump(-D.jump),ArrowRight:e=>e.shiftKey?step(1):jump(D.jump),ArrowUp:()=>vol(.05),ArrowDown:()=>vol(-.05),m:mute,l:()=>{if(np.hidden)npo(1);else if(matchMedia('(max-width:900px)').matches)A.lyrtab();else np.classList.toggle('lf')},'/':()=>$('#q').focus(),f:()=>fav(D.cur),s:shuf,r:rep,a:abBtn,n:()=>npo(),'?':()=>{go('set')},'[':()=>setSpd(D.speed-.25),']':()=>setSpd(D.speed+.25),Escape:()=>{$('#menu').hidden=true;if(!$('#lf').hidden){$('#lf').hidden=true;return}npo(0)}};
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target;if(/INPUT|TEXTAREA|SELECT/.test(t.tagName)&&!(e.key=='Escape'||(t.type=='range'&&e.key==' ')))return;const k=e.key.length==1?e.key.toLowerCase():e.key,f=KB[k];if(f){e.preventDefault();if(t.tagName=='BUTTON')t.blur();f(e)}});
 /* swipe down closes Now Playing */
 let ty=0;np.addEventListener('touchstart',e=>ty=e.touches[0].clientY,{passive:true});np.addEventListener('touchend',e=>{if(!e.target.closest('#lyr,textarea,.seek')&&e.changedTouches[0].clientY-ty>110)npo(0)},{passive:true});
