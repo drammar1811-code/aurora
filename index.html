@@ -201,6 +201,41 @@ header{flex-wrap:wrap;gap:8px;padding:12px 14px 6px}#q{flex:1 1 100%;order:-1}he
 #lyr{padding:20vh 0}#lyr p{font-size:calc(var(--ls)*.8)}
 .modal{padding:8px}.mbox{padding:14px;max-height:92dvh}.mf{flex-wrap:wrap}
 }
+/* ===== Liquid glass redesign ===== */
+:root{--gl:linear-gradient(135deg,rgba(255,255,255,.17),rgba(255,255,255,.05) 55%,rgba(255,255,255,.11));--gt:color-mix(in srgb,var(--bg) 42%,transparent);--gb:blur(26px) saturate(1.9) brightness(1.06);
+--sp:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(255,255,255,.07),inset 1px 0 0 rgba(255,255,255,.12),inset -1px 0 0 rgba(255,255,255,.05);--sh:0 18px 50px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.25)}
+[data-theme=paper]{--gl:linear-gradient(135deg,rgba(255,255,255,.85),rgba(255,255,255,.45));--gt:rgba(255,255,255,.3);--sp:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(0,0,0,.06);--sh:0 14px 36px rgba(0,0,0,.12)}
+*{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}
+body::before{opacity:.45;animation:blob 30s ease-in-out infinite alternate}
+body::after{content:"";position:fixed;inset:-25%;z-index:0;pointer-events:none;background:radial-gradient(30% 28% at 70% 20%,var(--ac),transparent 70%),radial-gradient(28% 26% at 20% 85%,var(--ac3),transparent 70%);filter:blur(80px);opacity:.24;animation:blob 38s ease-in-out infinite alternate-reverse}
+@keyframes blob{to{transform:translate(5%,-4%) scale(1.15) rotate(10deg)}}
+#bar,#nav,.card,#menu,.mbox,#toast,.npc{background:var(--gl),var(--gt);-webkit-backdrop-filter:var(--gb);backdrop-filter:var(--gb);box-shadow:var(--sp),var(--sh);border:1px solid rgba(255,255,255,.1)}
+#toast{color:var(--tx)}
+#nav{margin:12px 0 0 12px;border-radius:30px;padding:18px 12px}
+#nav button{border-radius:999px;font-weight:600}
+#nav button.on{background:var(--gl),rgba(255,255,255,.1);box-shadow:var(--sp),0 0 26px color-mix(in srgb,var(--ac) 38%,transparent)}
+#bar{height:80px;border-radius:34px}
+#bar::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.13) 46%,transparent 62%);background-size:250% 100%;animation:sheen 10s linear infinite}
+@keyframes sheen{from{background-position:130% 0}to{background-position:-130% 0}}
+#q{border-radius:999px;padding:13px 22px;background:var(--gl),var(--gt);box-shadow:var(--sp);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.btn{border-radius:999px;background:var(--gl),var(--gt);box-shadow:var(--sp);border:1px solid rgba(255,255,255,.1);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.btn:hover{background:var(--gl),rgba(255,255,255,.13)}
+.btn.pri{background:linear-gradient(180deg,rgba(255,255,255,.4),transparent 55%),linear-gradient(135deg,var(--ac),color-mix(in srgb,var(--ac) 78%,#fff));color:#0a0b10;border:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 8px 26px color-mix(in srgb,var(--ac) 45%,transparent)}
+.ib:hover{background:rgba(255,255,255,.12)}
+.tr .pp{background:linear-gradient(180deg,#fff,#d6daf2);color:#0a0b10;box-shadow:inset 0 1px 0 #fff,0 8px 22px rgba(0,0,0,.35),0 0 28px color-mix(in srgb,var(--ac) 45%,transparent)}
+.tr .pp:hover{background:linear-gradient(180deg,#fff,var(--ac))}
+.row{border-radius:20px}.row:hover{background:var(--gl),rgba(255,255,255,.04)}
+.row.on{background:var(--gl),color-mix(in srgb,var(--ac) 15%,transparent);box-shadow:var(--sp)}
+.row.gc{background:var(--gl),var(--gt);box-shadow:var(--sp);border:1px solid rgba(255,255,255,.1);-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:24px}
+.art{border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.12)}
+.seek>i{box-shadow:0 0 14px color-mix(in srgb,var(--ac) 60%,transparent)}
+#view h1{font-size:clamp(26px,4vw,38px);font-weight:800;letter-spacing:-.045em}
+.card{border-radius:28px}.card select{background:rgba(255,255,255,.1);border-radius:999px;padding:7px 14px}
+#menu{border-radius:22px}#menu button{border-radius:14px}.mbox{border-radius:32px}
+.stage{border-radius:36px;box-shadow:var(--sp),0 40px 100px rgba(0,0,0,.55),0 0 90px color-mix(in srgb,var(--ac) 28%,transparent)}
+.npc{border-radius:32px;padding:12px 20px 14px}
+#lyr p{font-weight:800}
+@media(max-width:900px){#nav{margin:0;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));border-radius:30px;padding:6px}#bar{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 58px);height:66px;border-radius:28px}#app{padding-bottom:170px}.npc{padding:8px 12px 10px;border-radius:26px}}
 </style>
 </head>
 <body>
@@ -302,7 +337,7 @@ const settings=()=>{const all={...PRE,...D.custom};return`<h1>Settings</h1><sect
 <section class="card"><h3>Playback</h3><label>Jump interval (seconds)<select data-s="jump">${opt([5,10,15,30],D.jump)}</select></label>${chk('comp','Loudness leveling')}<label>Balance<input type="range" data-s="pan" min="-1" max="1" step=".05" value="${D.pan}"></label></section>
 <section class="card"><h3>Equalizer</h3><label>Preset<select id="eqp">${opt(Object.keys(all),D.eqn)}${D.eqn=='Custom'?'<option selected>Custom</option>':''}</select></label><div class="eq">${D.eq.map((g,i)=>`<div class="eb"><input class="v" type="range" data-e="${i}" min="-12" max="12" step=".5" value="${g}" aria-label="${EQL[i]} Hz"><span>${EQL[i]}</span></div>`).join('')}</div><div class="sub" style="margin:12px 0 0"><button class="btn" data-a="eqsave">Save as preset</button><button class="btn" data-a="eqdel">Delete preset</button></div></section>
 <section class="card"><h3>Backup</h3><div class="sub" style="margin:0"><button class="btn" data-a="exp">Export JSON</button><button class="btn" data-a="imp">Import JSON</button></div><div class="sub" style="margin:10px 0 0;font-size:12px">Backups hold playlists, favorites, lyrics, settings and play counts. Audio files stay in this browser; re-add files to match saved lyrics automatically.</div></section>
-<section class="card"><h3>App</h3><label>Version<b>9</b></label><div class="sub" style="margin:10px 0 0"><button class="btn" data-a="force">Force update</button></div><div class="sub" style="margin:8px 0 0;font-size:12px">Clears the app cache and reloads the latest files. Your library, playlists and lyrics are kept.</div></section>
+<section class="card"><h3>App</h3><label>Version<b>10</b></label><div class="sub" style="margin:10px 0 0"><button class="btn" data-a="force">Force update</button></div><div class="sub" style="margin:8px 0 0;font-size:12px">Clears the app cache and reloads the latest files. Your library, playlists and lyrics are kept.</div></section>
 <section class="card"><h3>Keyboard shortcuts</h3><div class="ks">${KS.map(([k,n])=>`<span><kbd>${k}</kbd> ${n}</span>`).join('')}</div></section>`};
 const KS=[['Space','Play / pause'],['← →','Seek by jump interval'],['Shift ← →','Previous / next'],['↑ ↓','Volume'],['M','Mute'],['L','Lyrics view'],['/','Search'],['F','Favorite'],['S','Shuffle'],['R','Repeat'],['A','Set A-B loop'],['[ ]','Speed down / up'],['N','Now playing'],['?','Shortcuts']];
 /* ---------- audio engine ---------- */
