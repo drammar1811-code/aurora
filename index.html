@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Aurora Player</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="icon" href="icon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#07080b"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238b93ff'/%3E%3Cstop offset='1' stop-color='%23c25bd6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='30' fill='url(%23g)'/%3E%3Cpath d='M26 20v24l20-12z' fill='%2307080b'/%3E%3C/svg%3E"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#07080b"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 @property --ac{syntax:'<color>';inherits:true;initial-value:#8b93ff}
 @property --ac2{syntax:'<color>';inherits:true;initial-value:#4b3fd1}
@@ -202,7 +202,7 @@ header{flex-wrap:wrap;gap:8px;padding:12px 14px 6px}#q{flex:1 1 100%;order:-1}he
 .modal{padding:8px}.mbox{padding:14px;max-height:92dvh}.mf{flex-wrap:wrap}
 }
 /* ===== Liquid glass redesign ===== */
-:root{--gl:linear-gradient(135deg,rgba(255,255,255,.17),rgba(255,255,255,.05) 55%,rgba(255,255,255,.11));--gt:color-mix(in srgb,var(--bg) 42%,transparent);--gb:blur(26px) saturate(1.9) brightness(1.06);
+:root{--gl:linear-gradient(135deg,rgba(255,255,255,.17),rgba(255,255,255,.05) 55%,rgba(255,255,255,.11));--gt:color-mix(in srgb,var(--bg) 42%,transparent);--gb:blur(24px) saturate(180%);
 --sp:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(255,255,255,.07),inset 1px 0 0 rgba(255,255,255,.12),inset -1px 0 0 rgba(255,255,255,.05);--sh:0 18px 50px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.25)}
 [data-theme=paper]{--gl:linear-gradient(135deg,rgba(255,255,255,.85),rgba(255,255,255,.45));--gt:rgba(255,255,255,.3);--sp:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(0,0,0,.06);--sh:0 14px 36px rgba(0,0,0,.12)}
 *{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}
@@ -468,20 +468,124 @@ html[data-scene=crt] .kline .w.fr::after{content:"";position:absolute;inset:-.3e
 .sck b{font-size:13px;padding:0 4px 2px}
 .sck.on{border-color:var(--ac);box-shadow:0 0 0 2px color-mix(in srgb,var(--ac) 50%,transparent)}
 .scn-note{font-size:12px;color:var(--mu);line-height:1.5}
+
+/* ===== v13: offline awareness, liquid hold-drag, stats, sources, 3D stage ===== */
+:root{--gb:blur(24px) saturate(180%)}
+.net{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:650;color:var(--mu);padding:0 14px;border-radius:999px;border:1px solid var(--ln);white-space:nowrap;background:var(--gl),var(--gt);box-shadow:var(--sp)}
+html[data-net=off] .net{color:#ffb020;border-color:rgba(255,176,32,.5)}
+.pd{display:inline-block;width:8px;height:8px;border-radius:50%;background:#7b8194;flex:none}
+.pd.ok{background:#3ddc84;box-shadow:0 0 10px #3ddc84}.pd.warn{background:#ffb020;box-shadow:0 0 10px #ffb020}.pd.off{background:#ff5a5f}.pd.idle{background:#7b8194}
+.ib.pf{width:auto;padding:0 12px;border-radius:999px;font-size:12px;font-weight:650;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;max-width:150px}
+.ib.pf span{overflow:hidden;text-overflow:ellipsis}
+/* liquid capsule (press-and-hold + vertical drag) */
+#lq{position:fixed;z-index:70;width:84px;height:230px;border-radius:44px;pointer-events:none;overflow:hidden;opacity:0;transform:scale(.35,.18);transform-origin:50% 100%;
+transition:transform .6s cubic-bezier(.34,1.56,.64,1),opacity .2s;background:var(--gl),color-mix(in srgb,var(--bg) 40%,transparent);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
+box-shadow:var(--sp),0 24px 70px rgba(0,0,0,.5),0 0 50px color-mix(in srgb,var(--ac) 35%,transparent);border:1px solid rgba(255,255,255,.2)}
+#lq.on{opacity:1;transform:scale(1)}
+#lq.drag{transition:transform .09s linear,opacity .2s}
+#lq .lf{position:absolute;left:0;right:0;bottom:0;height:50%;background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 85%,#fff),var(--ac2));opacity:.9}
+#lq .lf::before{content:"";position:absolute;left:10%;right:10%;top:0;height:6px;border-radius:6px;background:rgba(255,255,255,.6);filter:blur(1px)}
+#lq .li,#lq .lv,#lq .ls{position:absolute;left:0;right:0;text-align:center;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.65)}
+#lq .li{top:16px;display:grid;place-items:center}#lq .lv{top:50px;font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}#lq .ls{top:76px;font-size:11px;font-weight:650;opacity:.85}
+.lqh{transition:transform .45s cubic-bezier(.34,1.56,.64,1)!important;-webkit-touch-callout:none;user-select:none}
+.ib.lqh{transform:scale(1.22);background:rgba(255,255,255,.16)}
+.seek.lqh::before,.seek.lqh>i{height:13px;border-radius:13px}.seek.lqh>i{box-shadow:0 0 24px var(--ac)}
+.stage.lqh{transform:scale(.975)}
+#mb,#vol,#sdv,.stage,.seek{touch-action:none}
+/* stats */
+.stt{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.tile{padding:16px;border-radius:24px;background:var(--gl),var(--gt);box-shadow:var(--sp);border:1px solid rgba(255,255,255,.1)}
+.tile b{display:block;font-size:26px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.tile span{color:var(--mu);font-size:12px}
+.st-bars{display:flex;gap:4px;align-items:flex-end}.st-c{flex:1;min-width:0;height:150px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.st-w{flex:1;width:100%;display:flex;align-items:flex-end}.st-w i{display:block;width:100%;min-height:2px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,var(--ac),var(--ac2))}
+.st-c span{font-size:10px;color:var(--mu);height:12px}.st-c.pk i{filter:brightness(1.4);box-shadow:0 0 14px var(--ac)}
+.ins{list-style:none;padding:0;display:flex;flex-direction:column;gap:8px}.ins li{padding:10px 14px;border-radius:16px;background:var(--pn);border-left:3px solid var(--ac)}
+.cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.sbar{height:5px;border-radius:5px;background:var(--pn2);margin-top:5px;overflow:hidden}.sbar i{display:block;height:100%;background:var(--ac)}
+/* shared rows */
+.sr{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 8px;border-radius:16px;cursor:pointer;transition:background .2s}
+.sr:hover{background:rgba(255,255,255,.08)}.sr.on{background:color-mix(in srgb,var(--ac) 22%,transparent)}.sr.on .ti b{color:var(--ac)}
+.sr .art{border-radius:10px;font-size:1em}.sr .ti span{font-size:12px}
+/* seg + source modal */
+.seg{display:flex;gap:6px;padding:5px;border-radius:999px;background:var(--pn2);margin-bottom:6px}
+.seg button{flex:1;padding:10px 12px;border-radius:999px;font-weight:650;color:var(--mu)}.seg button.on{background:var(--ac);color:#0a0b10}
+.pfg{display:flex;flex-direction:column;gap:6px}
+.pfr{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:10px 14px;border-radius:18px;background:var(--pn);border:1px solid var(--ln)}
+.pfr.on{border-color:var(--ac);background:var(--pn2)}.pfr div{display:flex;flex-direction:column;min-width:0}.pfr span{font-size:12px;color:var(--mu)}
+.pfd{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:20px;background:var(--pn);border:1px solid var(--ln)}
+.pfd p{color:var(--mu);margin:0;line-height:1.55}.pfh{display:flex;align-items:center;gap:10px}.pfh b{flex:1}
+.pfl{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--mu)}.pfl input{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;outline:0;color:var(--tx)}.pfl input:focus{border-color:var(--ac)}
+#emb{position:fixed;z-index:35;left:12px;bottom:100px;width:min(380px,calc(100vw - 24px));padding:12px;border-radius:26px;display:flex;flex-direction:column;gap:8px;background:var(--gl),var(--gt);-webkit-backdrop-filter:var(--gb);backdrop-filter:var(--gb);box-shadow:var(--sp),var(--sh);border:1px solid rgba(255,255,255,.12)}
+#emb[hidden]{display:none}#emb iframe{width:100%;height:352px;border:0;border-radius:16px;background:#000}
+#emb .btn{padding:6px 12px;font-size:12px}
+/* ================= 3D STAGE MODE ================= */
+#stg{display:none;position:fixed;inset:0;z-index:4;overflow:hidden;background:#05010c;color:#fff}
+html[data-ui=stage] #stg{display:block}
+html[data-ui=stage] #app,html[data-ui=stage] #bar{display:none}
+html[data-ui=stage]{--tx:#f3f4f7;--mu:#b9bdcb;--bg:#0a0414}
+.stg-bg{position:absolute;inset:-10%;background:radial-gradient(50% 45% at 50% 38%,color-mix(in srgb,var(--ac2) 60%,transparent),transparent 70%),radial-gradient(40% 40% at 88% 88%,color-mix(in srgb,var(--ac3) 55%,transparent),transparent 70%),radial-gradient(35% 35% at 8% 82%,color-mix(in srgb,var(--ac) 38%,transparent),transparent 70%);filter:blur(34px);animation:blob 30s ease-in-out infinite alternate}
+.stg-floor{position:absolute;left:-30%;right:-30%;bottom:-6%;height:48%;background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--ac) 38%,transparent) 0 1px,transparent 1px 90px),repeating-linear-gradient(0deg,color-mix(in srgb,var(--ac) 38%,transparent) 0 1px,transparent 1px 60px);transform:perspective(520px) rotateX(64deg);transform-origin:50% 100%;-webkit-mask-image:linear-gradient(transparent,#000 75%);mask-image:linear-gradient(transparent,#000 75%);opacity:.5}
+.stg-scene{position:absolute;inset:0 0 104px;display:grid;place-items:center;perspective:1500px;perspective-origin:50% 38%}
+.stg-plane{position:relative;width:min(1120px,88vw);height:min(92%,700px);transform-style:preserve-3d;
+transform:rotateX(calc(var(--tilt,1)*5deg + var(--px,0)*1deg)) rotateY(calc(var(--tilt,1)*-9deg + var(--py,0)*1deg)) rotateZ(calc(var(--tilt,1)*-1deg));transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.stg-frame{position:absolute;inset:0;border-radius:30px;background:linear-gradient(150deg,rgba(26,8,52,.82),rgba(7,2,16,.93));border:1.5px solid color-mix(in srgb,var(--ac) 80%,#ff2e93);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05),0 0 70px color-mix(in srgb,var(--ac) 55%,transparent),inset 0 0 110px color-mix(in srgb,var(--ac2) 45%,transparent);transform:translateZ(-40px)}
+.stg-date{position:absolute;left:50%;top:4%;transform:translate3d(-50%,0,-60px);font-weight:700;letter-spacing:.18em;text-transform:uppercase;font-size:clamp(11px,1.6vh,15px);color:color-mix(in srgb,var(--ac) 55%,#fff);white-space:nowrap}
+.stg-clock{position:absolute;left:50%;top:7%;transform:translate3d(-50%,0,-110px) scaleY(1.25);transform-origin:50% 0;font:900 clamp(90px,min(34vh,32vw),330px)/.9 Impact,"Haettenschweiler","Arial Narrow Bold","Arial Black",system-ui,sans-serif;letter-spacing:-.02em;white-space:nowrap;pointer-events:none;color:rgba(255,255,255,.1);-webkit-text-stroke:2px rgba(255,255,255,.7);filter:drop-shadow(0 0 28px color-mix(in srgb,var(--ac) 60%,transparent))}
+.stg-cont{position:absolute;left:3%;top:13%;width:min(250px,24%);max-height:72%;display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:24px;transform:translateZ(70px);background:var(--gl),rgba(12,6,24,.58);-webkit-backdrop-filter:var(--gb);backdrop-filter:var(--gb);box-shadow:var(--sp),var(--sh);border:1px solid rgba(255,255,255,.1)}
+.stg-cont h4{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mu);padding:0 4px 4px}
+#scont{overflow:auto;display:flex;flex-direction:column;gap:2px;scrollbar-width:none}
+.stg-cont .sr{grid-template-columns:36px minmax(0,1fr)}.sx-empty{color:var(--mu);font-size:13px;padding:6px 4px;line-height:1.5}
+.stg-lyr{position:absolute;left:22%;right:22%;top:52%;transform:translate3d(0,-50%,50px);display:flex;flex-direction:column;align-items:center;text-align:center;gap:2.2vh;pointer-events:none;transition:opacity .35s,filter .35s}
+.sl-l{--f:1;font:900 calc(min(11vh,8.5vw)*var(--f))/1.02 Impact,"Haettenschweiler","Arial Narrow Bold","Arial Black",system-ui,sans-serif;text-transform:uppercase;transform:rotate(var(--rot,0deg));text-wrap:balance;text-shadow:0 .05em .35em rgba(0,0,0,.65);overflow-wrap:anywhere}
+.sw{display:inline-block;margin:0 .07em;animation:swin .6s cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(var(--i)*55ms)}
+.sw.c0{color:#fff}.sw.c1{color:var(--ac)}.sw.c2{color:#ffe6a8}
+.sl-l.v1 .sw.c0{color:transparent;-webkit-text-stroke:.03em #fff}
+.sl-l.v2{font-family:Georgia,"Times New Roman",serif;text-transform:none;font-style:italic}
+.sl-l.v3 .sw{background:linear-gradient(180deg,#fff,var(--ac));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sl-l.idle{--f:.62}
+@keyframes swin{from{opacity:0;transform:translateY(.5em) scale(1.4) rotateX(50deg);filter:blur(10px)}}
+.sl-n{font-size:clamp(13px,2.2vh,20px);font-weight:600;color:rgba(255,255,255,.6)}
+#stg.pz *{animation-play-state:paused!important}
+#stg.br .stg-lyr{opacity:.12;filter:blur(4px)}
+.stg-br{position:absolute;left:28%;right:3%;top:15%;bottom:4%;display:grid;grid-template-columns:minmax(210px,290px) minmax(0,1fr);gap:16px;padding:16px;border-radius:28px;transform:translate3d(0,24px,100px);opacity:0;pointer-events:none;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .35s;background:var(--gl),rgba(14,6,28,.7);-webkit-backdrop-filter:var(--gb);backdrop-filter:var(--gb);box-shadow:var(--sp),var(--sh);border:1px solid rgba(255,255,255,.1);overflow:hidden}
+#stg.br .stg-br{opacity:1;transform:translate3d(0,0,100px);pointer-events:auto}
+.sb-h{display:flex;flex-direction:column;gap:8px;min-width:0;overflow:auto;scrollbar-width:none}
+.hero{padding:14px;border-radius:22px;background:rgba(255,255,255,.07);display:flex;flex-direction:column;gap:10px}
+.hero .art{width:100%;max-width:200px;font-size:4em}.hero h3{font-size:22px;letter-spacing:-.02em;overflow-wrap:anywhere}.hero p{color:var(--mu);margin:0}
+.hb{display:flex;gap:8px;flex-wrap:wrap}
+.sb-r{min-width:0;overflow:auto;display:flex;flex-direction:column;gap:4px;scrollbar-width:thin}
+.sb-t{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mu);display:flex;align-items:center;gap:8px;padding:8px 4px 4px}
+.sb-t .btn{padding:4px 12px;font-size:11px;margin-left:auto;letter-spacing:0;text-transform:none}.sb-t .btn+.btn{margin-left:0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;padding:0 4px 4px}.chip{padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.09);font-weight:600;font-size:13px;border:1px solid rgba(255,255,255,.08)}.chip:hover{background:rgba(255,255,255,.16)}
+.stg-dock{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(1000px,calc(100% - 20px));height:70px;z-index:3;display:flex;align-items:center;gap:10px;padding:0 14px;border-radius:36px;background:var(--gl),rgba(18,8,34,.58);-webkit-backdrop-filter:var(--gb);backdrop-filter:var(--gb);box-shadow:var(--sp),var(--sh),0 0 40px color-mix(in srgb,var(--ac) 25%,transparent);border:1px solid rgba(255,255,255,.12)}
+.stg-dock .tr{flex:none}.stg-dock .tr .pp{width:44px;height:44px}
+.sd-seek{flex:1 1 160px;min-width:80px}
+.sd-now{display:flex;gap:10px;align-items:center;min-width:0;width:180px;flex:none;cursor:pointer}.sd-now .art{width:42px;flex:none}.sd-now .ti{min-width:0}
+.sd-q{display:flex;align-items:center;gap:8px;padding:0 14px;height:42px;border-radius:999px;background:rgba(255,255,255,.1);width:190px;flex:none;color:var(--mu);transition:width .4s cubic-bezier(.34,1.56,.64,1),background .2s}
+.sd-q:focus-within{width:290px;background:rgba(255,255,255,.17);color:#fff}.sd-q input{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff}
+.stg-net{position:absolute;right:18px;top:16px;z-index:2}
+@media(max-width:800px){
+.stg-plane{transform:rotateX(calc(var(--tilt,1)*4deg + var(--px,0)*1deg)) rotateY(calc(var(--tilt,1)*-7deg + var(--py,0)*1deg)) rotateZ(calc(var(--tilt,1)*-.8deg))}
+.stg-cont{display:none}.stg-lyr{left:6%;right:6%}
+.stg-br{left:3%;right:3%;top:7%;grid-template-columns:1fr}.hero{flex-direction:row;align-items:center}.hero .art{width:84px;flex:none}.hb{flex-direction:column}
+.sd-now{display:none}.sd-q{flex:1;width:auto}.sd-q:focus-within{width:auto}.sd-seek .cur,.sd-seek .rem{display:none}
+}
+@media(max-width:560px){.sd-seek{display:none}.stg-dock{gap:6px;padding:0 10px}.stg-dock .tr .ib{width:38px;height:38px}.stg-dock .tr .j{display:none}}
+@media(max-width:700px){#net{display:none}html[data-net=off] #net{display:inline-flex}}
 </style>
 </head>
 <body>
 <div id="app">
 <nav id="nav"><h1><i></i>Aurora</h1>
-<button data-v="lib" class="on">Library</button><button data-v="web">Online</button><button data-v="fav">Favorites</button><button data-v="pl">Playlists</button><button data-v="albums">Albums</button><button data-v="artists">Artists</button><button data-v="queue">Queue</button><button data-v="set">Settings</button><button class="sup" data-sup="1">♡ Support (optional)</button></nav>
-<main><header><input id="q" type="search" placeholder="Search title, artist, album, lyrics   ( / )" autocomplete="off"><button class="btn pri" data-a="add">Add music</button><button class="btn" data-a="addf">Folder</button><button class="btn" data-a="addurl">From URL</button></header><div id="view"></div></main>
+<button data-v="lib" class="on">Library</button><button data-v="web">Online</button><button data-v="fav">Favorites</button><button data-v="pl">Playlists</button><button data-v="albums">Albums</button><button data-v="artists">Artists</button><button data-v="stat">Stats</button><button data-v="queue">Queue</button><button data-v="set">Settings</button><button class="sup" data-sup="1">♡ Support (optional)</button></nav>
+<main><header><input id="q" type="search" placeholder="Search title, artist, album, lyrics   ( / )" autocomplete="off"><span id="net" class="net" role="status" aria-live="polite"></span><button class="btn pri" data-a="add">Add music</button><button class="btn" data-a="addf">Folder</button><button class="btn" data-a="addurl">From URL</button></header><div id="view"></div></main>
 <aside id="side" data-a="np"><div id="sart"></div><h3 id="st"></h3><p id="sa"></p><div id="sl"></div></aside>
 </div>
 <footer id="bar">
 <div class="bi" data-a="np"><div id="bart" style="width:52px"></div><div class="ti"><b id="bt">Nothing playing</b><span id="ba">Add music to begin</span></div></div>
 <div class="bc"><div class="tr"><button class="ib" data-a="prev" aria-label="Previous"></button><button class="ib j" data-a="back" id="jb">-10s</button><button class="ib pp" data-a="play" aria-label="Play or pause"></button><button class="ib j" data-a="fwd" id="jf">+10s</button><button class="ib" data-a="next" aria-label="Next"></button></div>
 <div class="bt"><span class="cur">0:00</span><div class="seek"><i></i><b class="ma"></b><b class="mb"></b><u></u></div><span class="rem">-0:00</span></div></div>
-<div class="bx"><button class="ib pp mob" data-a="play" style="background:var(--tx);color:var(--bg)"></button><button class="ib mob" data-a="next"></button><button class="ib" data-a="mute" id="mb"></button><input id="vol" type="range" min="0" max="1" step=".01" aria-label="Volume"><button class="ib" data-a="queue" aria-label="Queue"></button><button class="ib" data-a="np" aria-label="Now playing">⤢</button></div>
+<div class="bx"><button class="ib pp mob" data-a="play" style="background:var(--tx);color:var(--bg)"></button><button class="ib mob" data-a="next"></button><button class="ib pf" data-a="platmenu" id="pfb" aria-label="Music source"></button><button class="ib" data-a="mute" id="mb" aria-label="Volume (press and hold, then drag)"></button><input id="vol" type="range" min="0" max="1" step=".01" aria-label="Volume"><button class="ib" data-a="queue" aria-label="Queue"></button><button class="ib" data-a="np" aria-label="Now playing">⤢</button></div>
 </footer>
 <section id="np" hidden>
 <div class="npbg"></div><video id="bgv" muted loop playsinline webkit-playsinline preload="auto" aria-hidden="true" tabindex="-1" disablepictureinpicture></video><canvas id="stars" aria-hidden="true"></canvas><div class="bgdim"></div><div id="scn" aria-hidden="true"></div>
@@ -490,12 +594,30 @@ html[data-scene=crt] .kline .w.fr::after{content:"";position:absolute;inset:-.3e
 <div class="npr"><div class="lh"><span>Sync</span><button class="btn" data-a="lo-">-0.1s</button><b id="lov">0.0s</b><button class="btn" data-a="lo+">+0.1s</button><button class="btn" data-a="lm">A-</button><button class="btn" data-a="lp">A+</button><button class="btn pri" data-a="lrclib">Find online</button><button class="btn" data-a="edit" id="eb">Edit</button><button class="btn" data-a="stamp" id="stb" hidden>Stamp time</button><button class="btn" data-a="lsty" id="lsb">Lyrics: Classic</button><button class="btn" data-a="ltools">Tools</button></div><div id="lyr"></div><div id="kin"><div id="ki"></div><div id="kl"></div></div><textarea id="le" hidden placeholder="Paste synced lyrics ([01:23.45] line) or plain text. Ctrl+Enter stamps the current playback time on the line"></textarea></div></div>
 <div class="npc"><div class="bt"><span class="cur">0:00</span><div class="seek"><i></i><b class="ma"></b><b class="mb"></b><u></u></div><span class="rem">-0:00</span></div>
 <div class="tr"><button class="ib" data-a="shuffle" id="sh"></button><button class="ib" data-a="prev"></button><button class="ib j" data-a="back"></button><button class="ib pp" data-a="play"></button><button class="ib j" data-a="fwd"></button><button class="ib" data-a="next"></button><button class="ib" data-a="repeat" id="rp"></button></div>
-<div class="ex"><button class="ib f nf" data-a="favcur">Favorite</button><button class="ib" data-a="ab" id="abb">A-B</button><button class="ib" data-a="speed" id="spb">1x</button><button class="ib" data-a="sleep" id="slb">Sleep</button><button class="ib" data-a="viz" id="vzb">Visualizer</button><button class="ib" data-a="bg" id="bgb">Background</button><button class="ib" data-a="scopen" id="scb">Scene</button><button class="ib" data-a="queue">Queue</button></div></div>
+<div class="ex"><button class="ib f nf" data-a="favcur">Favorite</button><button class="ib" data-a="ab" id="abb">A-B</button><button class="ib" data-a="speed" id="spb">1x</button><button class="ib" data-a="sleep" id="slb">Sleep</button><button class="ib" data-a="viz" id="vzb">Visualizer</button><button class="ib" data-a="bg" id="bgb">Background</button><button class="ib" data-a="scopen" id="scb">Scene</button><button class="ib" data-a="platmenu" id="pfn">Source</button><button class="ib" data-a="queue">Queue</button></div></div>
 </section>
 <div id="lf" class="modal" hidden><div class="mbox"><div class="mf"><b style="font-size:18px;flex:1">Find lyrics online</b><button class="ib" data-a="lfclose" aria-label="Close">✕</button></div>
 <div class="mf"><input id="lft" placeholder="Song title"><input id="lfa" placeholder="Artist"></div><button class="btn pri" data-a="lfgo">Search</button><div id="lfr"></div>
 <div style="font-size:12px;color:var(--mu)">Sources: LRCLIB (synced and plain) and lyrics.ovh (plain). Tip: use the original-language title and the main artist only.</div></div></div>
 <div id="sm" class="modal" hidden><div class="mbox"><div class="mf"><b style="font-size:18px;flex:1">Scenes</b><button class="ib" data-a="scclose" aria-label="Close">✕</button></div><div id="smb"></div></div></div>
+<section id="stg" aria-label="3D Stage"><div class="stg-bg"></div><div class="stg-floor"></div><div class="stg-net net" id="snet"></div>
+<div class="stg-scene"><div class="stg-plane" id="stgp"><div class="stg-frame"></div><div class="stg-date" id="sdate"></div><div class="stg-clock" id="sclk" aria-hidden="true"></div>
+<div class="stg-lyr" id="slyr" aria-live="off"></div>
+<aside class="stg-cont"><h4>Continue Playing</h4><div id="scont" data-list="cont"></div></aside>
+<div class="stg-br" id="sbr"></div></div></div>
+<div class="stg-dock" id="sdk">
+<button class="ib pf" data-a="platmenu" id="sdsrc" aria-label="Music source"></button>
+<div class="sd-now" data-a="np"><div id="sdart" style="width:42px"></div><div class="ti"><b id="sdt">Nothing playing</b><span id="sda"></span></div></div>
+<div class="tr"><button class="ib" data-a="prev" aria-label="Previous"></button><button class="ib pp" data-a="play" aria-label="Play or pause"></button><button class="ib" data-a="next" aria-label="Next"></button></div>
+<div class="bt sd-seek"><span class="cur">0:00</span><div class="seek"><i></i><b class="ma"></b><b class="mb"></b><u></u></div><span class="rem">-0:00</span></div>
+<label class="sd-q"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg><input id="sq" type="search" placeholder="Search songs, artists" autocomplete="off" aria-label="Search"></label>
+<button class="ib" data-a="mute" id="sdv" aria-label="Volume (press and hold, then drag)"></button>
+<button class="ib" data-a="stset" id="sdg" aria-label="Settings"></button>
+</div></section>
+<div id="lq" aria-hidden="true"><div class="lf"></div><div class="li"></div><div class="lv"></div><div class="ls"></div></div>
+<div id="pf" class="modal" hidden><div class="mbox"><div class="mf"><b style="font-size:18px;flex:1">Music sources</b><button class="ib" data-a="pfclose" aria-label="Close">&#10005;</button></div><div id="pfb2" style="overflow:auto;display:flex;flex-direction:column;gap:10px;min-height:0"></div></div></div>
+<div id="sts" class="modal" hidden><div class="mbox" style="width:min(720px,100%)"><div class="mf"><b style="font-size:18px;flex:1">Settings</b><button class="ib" data-a="stsclose" aria-label="Close">&#10005;</button></div><div id="stsb" style="overflow:auto;min-height:0"></div></div></div>
+<aside id="emb" hidden><div class="mf"><b id="embt" style="flex:1"></b><a class="btn" id="embo" target="_blank" rel="noopener noreferrer">Open</a><button class="ib" data-a="embclose" aria-label="Close player">&#10005;</button></div><iframe id="embf" title="Embedded player" allow="autoplay; encrypted-media; clipboard-write; fullscreen" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-presentation"></iframe><div class="scn-note">Blank player or a login prompt? That service restricts embedding or needs you signed in. Use Open to continue on its website. Your local library is unaffected.</div></aside>
 <div id="menu" hidden></div><div id="toast"></div><div id="drop">Drop music, video or .lrc files</div>
 <input type="file" id="fi" multiple accept="audio/*,video/*,.flac,.m4a,.aac,.opus,.lrc,.txt" hidden><input type="file" id="fd" webkitdirectory multiple hidden><input type="file" id="fl" accept=".lrc,.txt" hidden><input type="file" id="fv" accept="video/*" hidden><input type="file" id="fb" accept=".json" hidden>
 <script>
@@ -515,9 +637,9 @@ more:'M6 10a2 2 0 100 4 2 2 0 000-4zm12 0a2 2 0 100 4 2 2 0 000-4zm-6 0a2 2 0 10
 mute:'M4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 003.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z',list:'M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z'};
 const ic=n=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="${P[n]}"/></svg>`;
 /* ---------- state ---------- */
-const D={vol:.8,muted:0,speed:1,jump:10,theme:'midnight',dyn:1,contrast:0,calm:0,viz:'bars',lsz:30,eq:Array(10).fill(0),eqn:'Flat',custom:{},comp:0,pan:0,fav:[],pls:{},q:[],qi:-1,shuffle:0,repeat:0,sort:'added',view:'list',dense:0,vinyl:0,kar:0,lal:'start',lfont:'sans',accent:'',rtl:0,cur:null,pos:{},plays:{},lo:{},bg:'aurora',bgn:'',lstyle:'classic',lintro:1,lmo:'full',lpc:1};
+const D={vol:.8,muted:0,speed:1,jump:10,theme:'midnight',dyn:1,contrast:0,calm:0,viz:'bars',lsz:30,eq:Array(10).fill(0),eqn:'Flat',custom:{},comp:0,pan:0,fav:[],pls:{},q:[],qi:-1,shuffle:0,repeat:0,sort:'added',view:'list',dense:0,vinyl:0,kar:0,lal:'start',lfont:'sans',accent:'',rtl:0,cur:null,pos:{},plays:{},lo:{},bg:'aurora',bgn:'',lstyle:'classic',lintro:1,lmo:'full',lpc:1,ui:'glass',src:'local',plat:{},st:{},tilt:1,c24:0};
 try{Object.assign(D,JSON.parse(localStorage.aurora||'{}'))}catch(e){}
-const save=()=>{try{localStorage.aurora=JSON.stringify(window.SC?SC.persist():D)}catch(e){}};
+let _sv;const save=()=>{let s;try{s=JSON.stringify(window.SC?SC.persist():D)}catch(e){return}try{localStorage.aurora=s}catch(e){}clearTimeout(_sv);_sv=setTimeout(()=>{try{idb('misc','put',s,'settings')}catch(e){}},400)};
 const T=new Map(),L={},LP={},CU={};let FS=new Set(D.fav),V={n:'lib',pl:null,ids:[]},Q='',cu=null,H=[],ab={a:null,b:null},sl=null;
 const M=$('#m'),np=$('#np'),cv=$('#viz');
 /* ---------- storage ---------- */
@@ -554,7 +676,7 @@ const c={title:(x,y)=>x.title.localeCompare(y.title),artist:(x,y)=>x.artist.loca
 const row=(t,i,mode)=>`<div class="row${t.id==D.cur?' on':''}" data-id="${t.id}" data-i="${i}">${art(t)}<div class="ti"><b>${esc(t.title)}</b><span>${esc(t.artist||'Unknown artist')}</span></div><span class="al">${esc(t.album)}</span><span class="du">${t.url&&!t.dur?'LINK':fmt(t.dur)}</span><div class="rx">${mode?`<button class="ib" data-a="up" aria-label="Move up">${ic('up')}</button><button class="ib" data-a="dn" aria-label="Move down">${ic('down')}</button><button class="ib" data-a="rm" aria-label="Remove">${ic('close')}</button>`:''}<button class="ib f${isF(t.id)?' on':''}" data-a="fav" aria-label="Favorite">${ic('heart')}</button><button class="ib" data-a="more" aria-label="More">${ic('more')}</button></div></div>`;
 const gcard=(t,i)=>`<div class="row gc${t.id==D.cur?' on':''}" data-id="${t.id}" data-i="${i}">${art(t)}<div class="ti"><b>${esc(t.title)}</b><span>${esc(t.artist||'Unknown artist')}</span></div><div class="rx"><button class="ib f${isF(t.id)?' on':''}" data-a="fav" aria-label="Favorite">${ic('heart')}</button><button class="ib" data-a="more" aria-label="More">${ic('more')}</button></div></div>`;
 const emptyBox=`<div class="empty"><b style="color:var(--tx);font-size:18px">Your library is empty</b><br>Drop audio or video files anywhere, or pick them below.<br><button class="btn pri" data-a="add">Add files</button><button class="btn" data-a="addf">Add a folder</button><button class="btn" data-a="toweb">Search online</button></div>`;
-function render(){const v=$('#view');if(V.n=='set'){v.innerHTML=settings();return}
+function render(){const v=$('#view');if(V.n=='stat'){v.innerHTML=window.SX?SX.stats():'';return}if(V.n=='set'){v.innerHTML=settings();return}
 if(V.n=='web'){v.innerHTML=webView();webDraw();return}
 if(V.n=='pl'&&!V.pl){const ps=Object.entries(D.pls);v.innerHTML=`<h1>Playlists</h1><div class="sub"><button class="btn pri" data-a="newpl">New playlist</button></div>${ps.length?`<div class="grid">${ps.map(([id,p])=>`<div class="card" data-pl="${id}" style="cursor:pointer;margin:0"><div class="art" style="--g:linear-gradient(135deg,hsl(${hue(id)} 55% 42%),hsl(${(hue(id)+50)%360} 55% 22%));margin-bottom:12px;font-size:3em">${esc(p.n[0]||'?')}</div><b>${esc(p.n)}</b><div class="sub" style="margin:0">${p.ids.length} tracks</div></div>`).join('')}</div>`:'<div class="empty">No playlists yet. Create one, then use the ⋯ menu on any track to add it.</div>'}`;return}
 const grp=k=>{const m=new Map();for(const t of lib()){const n=t[k]||(k=='album'?'Unknown album':'Unknown artist');(m.get(n)||m.set(n,[]).get(n)).push(t)}return m};
@@ -570,12 +692,12 @@ function go(n,pl=null){V={n,pl,ids:[]};$$('#nav button').forEach(b=>b.classList.
 const EQF=[32,64,125,250,500,1000,2000,4000,8000,16000],EQL=['32','64','125','250','500','1k','2k','4k','8k','16k'];
 const PRE={Flat:[0,0,0,0,0,0,0,0,0,0],'Bass Boost':[7,6,5,3,1,0,0,0,0,0],Vocal:[-2,-2,-1,1,3,4,3,1,0,-1],'Treble Boost':[0,0,0,0,0,1,3,5,6,7],Acoustic:[4,3,2,1,1,1,2,3,3,2],Electronic:[5,4,1,0,-2,2,1,2,4,5],'Podcast / Speech':[-4,-3,-1,2,4,4,3,1,-1,-3]};
 const opt=(a,c)=>a.map(o=>`<option${o==c?' selected':''}>${o}</option>`).join(''),optv=(a,c)=>a.map(([v,n])=>`<option value="${v}"${v==c?' selected':''}>${n}</option>`).join(''),chk=(k,n)=>`<label>${n}<input type="checkbox" data-s="${k}"${D[k]?' checked':''}></label>`;
-const settings=()=>{const all={...PRE,...D.custom};return`<h1>Settings</h1><section class="card"><h3>Appearance</h3><label>Theme<select data-s="theme">${opt(['midnight','ink','dusk','sunset','forest','paper'],D.theme)}</select></label>${chk('dyn','Colors from cover art')}${chk('contrast','High contrast')}${chk('calm','Reduce motion')}${chk('dense','Compact list')}${chk('vinyl','Vinyl mode (spinning cover)')}${chk('rtl','Right-to-left layout (Arabic)')}<label>Accent color<span><input type="color" data-s="accent" value="${D.accent||'#8b93ff'}"><button class="btn" data-a="noacc">Auto</button></span></label><label>Lyrics alignment<select data-s="lal">${opt(['start','center'],D.lal)}</select></label><label>Lyrics font<select data-s="lfont">${opt(['sans','serif','mono'],D.lfont)}</select></label>${chk('kar','Color-fill the active lyric line')}<label>Visualizer<select data-s="viz">${opt(['bars','mirror','dots','wave','radial','off'],D.viz)}</select></label><label>Lyrics size<input type="range" data-s="lsz" min="18" max="56" value="${D.lsz}"></label></section>
+const settings=()=>{const all={...PRE,...D.custom};return`<h1>Settings</h1>${window.SX?SX.settingsCards():''}<section class="card"><h3>Appearance</h3><label>Theme<select data-s="theme">${opt(['midnight','ink','dusk','sunset','forest','paper'],D.theme)}</select></label>${chk('dyn','Colors from cover art')}${chk('contrast','High contrast')}${chk('calm','Reduce motion')}${chk('dense','Compact list')}${chk('vinyl','Vinyl mode (spinning cover)')}${chk('rtl','Right-to-left layout (Arabic)')}<label>Accent color<span><input type="color" data-s="accent" value="${D.accent||'#8b93ff'}"><button class="btn" data-a="noacc">Auto</button></span></label><label>Lyrics alignment<select data-s="lal">${opt(['start','center'],D.lal)}</select></label><label>Lyrics font<select data-s="lfont">${opt(['sans','serif','mono'],D.lfont)}</select></label>${chk('kar','Color-fill the active lyric line')}<label>Visualizer<select data-s="viz">${opt(['bars','mirror','dots','wave','radial','off'],D.viz)}</select></label><label>Lyrics size<input type="range" data-s="lsz" min="18" max="56" value="${D.lsz}"></label></section>
 <section class="card"><h3>Background and lyrics motion</h3><label>Now Playing background<select data-s="bg">${optv(BGS,D.bg)}</select></label><label>Background video<span>${D.bgn?esc(D.bgn.slice(0,22)):'None'} <button class="btn" data-a="bgfile">Choose</button>${bgU?'<button class="btn" data-a="bgrm">Remove</button>':''}</span></label>${window.SC?SC.row():''}<label>Lyrics style<select data-s="lstyle">${optv([['classic','Classic (clear)'],['motion','Motion (kinetic)']],D.lstyle)}</select></label>${chk('lintro','Motion intro (cover and title before the lyrics)')}<label>Motion intensity<select data-s="lmo">${optv([['full','Full'],['calm','Calm / smooth']],D.lmo)}</select></label>${chk('lpc','Calm everything while paused')}<div class="sub" style="margin:10px 0 0;font-size:12px">Motion style needs synced lyrics. Background video is muted, looped and stored in this browser only.</div></section>
 <section class="card"><h3>Playback</h3><label>Jump interval (seconds)<select data-s="jump">${opt([5,10,15,30],D.jump)}</select></label>${chk('comp','Loudness leveling')}<label>Balance<input type="range" data-s="pan" min="-1" max="1" step=".05" value="${D.pan}"></label></section>
 <section class="card"><h3>Equalizer</h3><label>Preset<select id="eqp">${opt(Object.keys(all),D.eqn)}${D.eqn=='Custom'?'<option selected>Custom</option>':''}</select></label><div class="eq">${D.eq.map((g,i)=>`<div class="eb"><input class="v" type="range" data-e="${i}" min="-12" max="12" step=".5" value="${g}" aria-label="${EQL[i]} Hz"><span>${EQL[i]}</span></div>`).join('')}</div><div class="sub" style="margin:12px 0 0"><button class="btn" data-a="eqsave">Save as preset</button><button class="btn" data-a="eqdel">Delete preset</button></div></section>
 <section class="card"><h3>Backup</h3><div class="sub" style="margin:0"><button class="btn" data-a="exp">Export JSON</button><button class="btn" data-a="imp">Import JSON</button></div><div class="sub" style="margin:10px 0 0;font-size:12px">Backups hold playlists, favorites, lyrics, settings and play counts. Audio files stay in this browser; re-add files to match saved lyrics automatically.</div></section>
-<section class="card"><h3>App</h3><label>Version<b>11</b></label><div class="sub" style="margin:10px 0 0"><button class="btn" data-a="force">Force update</button></div><div class="sub" style="margin:8px 0 0;font-size:12px">Clears the app cache and reloads the latest files. Your library, playlists and lyrics are kept.</div></section>
+<section class="card"><h3>App</h3><label>Version<b>13</b></label><div class="sub" style="margin:10px 0 0"><button class="btn" data-a="force">Force update</button></div><div class="sub" style="margin:8px 0 0;font-size:12px">Clears the app cache and reloads the latest files. Your library, playlists and lyrics are kept.</div></section>
 <section class="card" id="support"><h3>Support Aurora</h3><div style="color:var(--mu);line-height:1.6">Aurora is free for everyone, with no limits and no premium tier. If you enjoy it and feel like chipping in, you can, but there is never any pressure.</div>${/^https:\/\//.test(DONATE_URL)?`<div class="sub" style="margin:12px 0 0"><a class="btn" href="${esc(DONATE_URL)}" target="_blank" rel="noopener noreferrer">♡ Support (optional)</a></div>`:''}</section>
 <section class="card"><h3>Keyboard shortcuts</h3><div class="ks">${KS.map(([k,n])=>`<span><kbd>${k}</kbd> ${n}</span>`).join('')}</div></section>`};
 const KS=[['Space','Play / pause'],['← →','Seek by jump interval'],['Shift ← →','Previous / next'],['↑ ↓','Volume'],['M','Mute'],['L','Lyrics view'],['/','Search'],['F','Favorite'],['S','Shuffle'],['R','Repeat'],['A','Set A-B loop'],['[ ]','Speed down / up'],['N','Now playing'],['?','Shortcuts']];
@@ -603,7 +725,7 @@ if(cu)URL.revokeObjectURL(cu);M.crossOrigin=t.url?'anonymous':null;if(t.url){cu=
 if(seek>3)M.addEventListener('loadedmetadata',()=>{M.currentTime=Math.min(seek,(M.duration||seek)-2)},{once:true});
 if(auto){gfx();AC.state=='suspended'&&AC.resume();M.play().catch(()=>{})}
 $$('.row.on,.wr.on').forEach(r=>r.classList.remove('on'));$$(`.row[data-id="${id}"],.wr[data-w="${id}"]`).forEach(r=>r.classList.add('on'));ui();tint(t);renderLy();$('#le').hidden=true;$('#lyr').hidden=false;np.classList.remove('ed');$('#eb').textContent='Edit';$('#stb').hidden=true;save();
-if('mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:t.artist,album:t.album,artwork:(t.cover||t.coverUrl)?[{src:cov(t),sizes:'512x512',type:(t.cover&&t.cover.type)||'image/jpeg'}]:[{src:new URL('icon-512.png',location.href).href,sizes:'512x512',type:'image/png'}]})}
+if('mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:t.artist,album:t.album,artwork:(t.cover||t.coverUrl)?[{src:cov(t),sizes:'512x512',type:(t.cover&&t.cover.type)||'image/jpeg'}]:[]})}
 function play(ids,i){D.q=ids.slice();D.qi=i;load(D.q[i])}
 const toggle=()=>{if(!D.cur){const a=list();if(!a.length)return $('#fi').click();return play(a.map(t=>t.id),0)}gfx();AC.state=='suspended'&&AC.resume();if(!M.src)return load(D.cur,true,D.pos[D.cur]);M.paused?M.play():M.pause()};
 function step(dir,auto){const n=D.q.length;if(!n)return;
@@ -713,8 +835,8 @@ const WSRC=[
 {n:'Apple',f:async q=>{const j=await wtry('https://itunes.apple.com/search?media=music&entity=song&limit=20&term='+encodeURIComponent(q));return(j.results||[]).map(x=>{const u=x.previewUrl||'';return{id:wid(u||'i'+x.trackId),url:u,title:x.trackName||'Untitled',artist:x.artistName||'',album:x.collectionName||'',dur:u?30:0,img:(x.artworkUrl100||'').replace('100x100','300x300'),tag:'30s preview',ok:!!u}})}}];
 function webList(){const a=Object.values(WS.by),out=[],n=Math.max(0,...a.map(x=>x.length));for(let i=0;i<n;i++)a.forEach(x=>x[i]&&out.push(WS.bad.has(x[i].id)?{...x[i],ok:false}:x[i]));return out}
 const webReg=r=>{if(!T.has(r.id))T.set(r.id,{id:r.id,blob:null,url:r.url,name:r.title,title:r.title,artist:r.artist,album:r.album,cover:null,coverUrl:r.img,video:false,dur:r.dur,added:Date.now(),tmp:1})};
-const webView=()=>`<h1>Online</h1><div class="sub">Search any song or artist. Play it right away or add it to your library.</div><form id="wf" class="wbar"><input id="wq" type="search" placeholder="Song or artist name" value="${esc(WS.q)}" autocomplete="off" enterkeyhint="search"><button class="btn pri" type="submit">Search</button></form><div id="wr"></div>`;
-const wrow=r=>{const t=T.get(r.id),inl=t&&!t.tmp;return`<div class="wr${r.id==D.cur?' on':''}${r.ok?'':' na'}" data-w="${r.id}">${art({id:r.id,title:r.title,cover:null,coverUrl:r.img})}<div class="ti"><b>${esc(r.title)}</b><span>${esc(r.artist||'Unknown artist')}</span></div><span class="tag${r.ok&&r.tag=='Full track'?' s':''}">${r.ok?r.tag:'Not playable'}</span><div class="rx">${r.ok?`<button class="ib" data-a="wplay" aria-label="Play">${ic('play')}</button><button class="ib" data-a="wadd" aria-label="Add to library">${inl?'✓':'+'}</button>`:''}</div></div>`};
+const webView=()=>`<h1>Online</h1><div class="sub">Search any song or artist. Play it right away or add it to your library.</div><form id="wf" class="wbar"><input id="wq" type="search" placeholder="Song or artist name" value="${esc(WS.q)}" autocomplete="off" enterkeyhint="search"><button class="btn pri" type="submit">Search</button></form>${window.SX?SX.webRow():''}<div id="wr"></div>`;
+const wrow=r=>{const t=T.get(r.id),inl=t&&!t.tmp;return`<div class="wr${r.id==D.cur?' on':''}${r.ok?'':' na'}" data-w="${r.id}">${art({id:r.id,title:r.title,cover:null,coverUrl:r.img})}<div class="ti"><b>${esc(r.title)}</b><span>${esc(r.artist||'Unknown artist')}</span></div><span class="tag${r.ok&&r.tag=='Full track'?' s':''}">${r.ok?r.tag:'Not playable'}</span><div class="rx">${r.ok?`<button class="ib" data-a="wplay" aria-label="Play">${ic('play')}</button><button class="ib" data-a="wadd" aria-label="Save offline" title="Save offline">${ic(t&&!t.tmp&&t.blob?'check':'save')}</button>`:''}</div></div>`};
 function webDraw(){const e=$('#wr');if(!e||V.n!='web')return;const l=webList();
 e.innerHTML=(WS.busy?`<div class="sub"><span class="spin"></span>${WS.slow?'Slow connection, still searching. Please hang on...':'Searching...'}</div>`:'')+(l.length?l.map(wrow).join(''):WS.busy?'':WS.err?`<div class="empty">${WS.err=='off'?'You seem to be offline. Results will load once you reconnect.':'Could not reach the music services. The connection may be slow.'}<br><button class="btn pri" data-a="wretry">Try again</button></div>`:WS.q.length>1?'<div class="empty">No results. Try another spelling, or just the artist name.</div>':'<div class="empty">Type a song or artist above to search online.<br><small>Results come from Audius (full tracks) and Apple (30-second previews).</small></div>')}
 async function webSearch(q){q=(q||'').trim();WS.q=q;const tok=++WS.tok;WS.by={};WS.err='';WS.slow=0;if(q.length<2){WS.busy=0;webDraw();return}
@@ -741,7 +863,7 @@ for(const[k,v]of Object.entries(o.lyrics||{}))setLy(k,v,1);save();apply();render
 function apply(){const r=document.documentElement;r.dataset.theme=D.theme;r.dataset.contrast=D.contrast;r.dataset.calm=(D.calm||matchMedia('(prefers-reduced-motion:reduce)').matches)?1:0;r.style.setProperty('--ls',D.lsz+'px');r.dataset.dense=D.dense;r.dataset.vinyl=D.vinyl;r.dataset.kar=D.kar;r.dataset.lal=D.lal;r.dataset.lfont=D.lfont;r.dir=D.rtl?'rtl':'ltr';r.dataset.lmo=D.lmo;fx();ui();bgApply();kmode();li=-1;if(!np.hidden)upd();const t=T.get(D.cur);(t||D.accent)&&tint(t||{})}
 document.addEventListener('input',e=>{const t=e.target;if(t.id=='vol'){D.vol=+t.value;D.muted=0;fx();ui();save();return}
 if(t.id=='wq'){clearTimeout(t._d);t._d=setTimeout(()=>{const v=t.value.trim();if(v.length>=3&&v!=WS.q)webSearch(v)},700);return}
-if(t.id=='q'){clearTimeout(t._d);t._d=setTimeout(()=>{Q=t.value;if(['set','queue','pl','albums','artists','web'].includes(V.n))go('lib');else render()},120);return}
+if(t.id=='q'){clearTimeout(t._d);t._d=setTimeout(()=>{Q=t.value;if(['set','queue','pl','albums','artists','web','stat'].includes(V.n))go('lib');else render()},120);return}
 if(t.dataset.e!=null){D.eq[+t.dataset.e]=+t.value;D.eqn='Custom';fx();save();return}
 const k=t.dataset.s;if(!k)return;D[k]=t.type=='checkbox'?+t.checked:(t.type=='range'||k=='jump')?+t.value:t.value;apply();save();if(k=='sort')render()});
 document.addEventListener('change',e=>{if(e.target.id=='eqp'){const p={...PRE,...D.custom}[e.target.value];if(p){D.eq=[...p];D.eqn=e.target.value;fx();save();render()}}
@@ -808,7 +930,7 @@ document.addEventListener('pointerdown',e=>{const s=e.target.closest('.seek');if
 document.addEventListener('pointermove',e=>{const s=e.target.closest('.seek');if(s){const u=s.querySelector('u'),p=pos(e,s);u.style.left=p*100+'%';u.textContent=fmt(p*(M.duration||0))}if(drag&&isFinite(M.duration)&&M.duration){M.currentTime=pos(e,drag)*M.duration;upd()}});
 document.addEventListener('pointerup',()=>drag=null);
 /* keyboard */
-const KB={' ':toggle,ArrowLeft:e=>e.shiftKey?step(-1):jump(-D.jump),ArrowRight:e=>e.shiftKey?step(1):jump(D.jump),ArrowUp:()=>vol(.05),ArrowDown:()=>vol(-.05),m:mute,l:()=>{if(np.hidden)npo(1);else if(matchMedia('(max-width:900px)').matches)A.lyrtab();else np.classList.toggle('lf')},'/':()=>$(V.n=='web'?'#wq':'#q').focus(),f:()=>fav(D.cur),s:shuf,r:rep,a:abBtn,n:()=>npo(),'?':()=>{go('set')},'[':()=>setSpd(D.speed-.25),']':()=>setSpd(D.speed+.25),Escape:()=>{$('#menu').hidden=true;if(!$('#lf').hidden){$('#lf').hidden=true;return}npo(0)}};
+const KB={' ':toggle,ArrowLeft:e=>e.shiftKey?step(-1):jump(-D.jump),ArrowRight:e=>e.shiftKey?step(1):jump(D.jump),ArrowUp:()=>vol(.05),ArrowDown:()=>vol(-.05),m:mute,l:()=>{if(np.hidden)npo(1);else if(matchMedia('(max-width:900px)').matches)A.lyrtab();else np.classList.toggle('lf')},'/':()=>$(D.ui=='stage'?'#sq':V.n=='web'?'#wq':'#q').focus(),f:()=>fav(D.cur),s:shuf,r:rep,a:abBtn,n:()=>npo(),'?':()=>{go('set')},'[':()=>setSpd(D.speed-.25),']':()=>setSpd(D.speed+.25),Escape:()=>{$('#menu').hidden=true;if(!$('#lf').hidden){$('#lf').hidden=true;return}npo(0)}};
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target;if(/INPUT|TEXTAREA|SELECT/.test(t.tagName)&&!(e.key=='Escape'||(t.type=='range'&&e.key==' ')))return;const k=e.key.length==1?e.key.toLowerCase():e.key,f=KB[k];if(f){e.preventDefault();if(t.tagName=='BUTTON')t.blur();f(e)}});
 /* swipe down closes Now Playing */
 let ty=0;np.addEventListener('touchstart',e=>ty=e.touches[0].clientY,{passive:true});np.addEventListener('touchend',e=>{if(!e.target.closest('#lyr,textarea,.seek')&&e.changedTouches[0].clientY-ty>110)npo(0)},{passive:true});
@@ -863,7 +985,7 @@ const post=(s,el)=>{const q=x=>el.querySelector(x);
  if(s=='crt'){q('.s1').style.backgroundImage=stars(16,7);q('.s2').style.backgroundImage=stars(12,91)}};
 /* web fonts are optional and loaded lazily; every stack has an offline fallback */
 let fdone=0;const FONTS=['Caprasimo','Instrument+Serif','Poppins:wght@800;900','Cormorant+Garamond:wght@600;700','Almendra:wght@700','Amiri:wght@700','Cairo:wght@900'];
-const fonts=()=>{if(fdone||!navigator.onLine)return;fdone=1;FONTS.forEach(f=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+f+'&display=swap';document.head.appendChild(l)})};
+const fonts=()=>{fdone=1};
 /* ---- per-track state ---- */
 const SC=window.SC={keys:KEYS,defs:DEF,id:null,base:null,last:null,built:'',pc:'#000',
  snap(){const o={};KEYS.forEach(k=>o[k]=D[k]);return o},
@@ -950,8 +1072,217 @@ A.scopen=()=>SC.modal();A.scclose=()=>SC.close();A.scpin=()=>SC.base?SC.unpin():
 A.scene=el=>{D.scene=el.dataset.k||'';apply();save();SC.modal()};
 $('#sm').addEventListener('click',e=>{if(e.target.id=='sm')SC.close()});
 })();
+/* ===== v13: offline awareness, liquid hold-drag, listening stats, music sources, 3D stage, hybrid online library =====
+   Wrapper-only: audio engine, local library and the v12 scenes are untouched. No external scripts, fonts or icon packs. */
+(()=>{
+Object.assign(P,{save:'M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z',check:'M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z',
+gear:'M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.5.5 0 00.12-.64l-1.92-3.32a.5.5 0 00-.61-.22l-2.39.96a7 7 0 00-1.62-.94l-.36-2.54A.5.5 0 0013.9 2h-3.84a.5.5 0 00-.5.42l-.36 2.54c-.59.24-1.13.56-1.62.94l-2.39-.96a.5.5 0 00-.61.22L2.66 8.48a.5.5 0 00.12.64l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.5.5 0 00-.12.64l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.26.42.5.42h3.84c.24 0 .45-.18.49-.42l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.5.5 0 00-.12-.64l-2.01-1.58zM12 15.6A3.6 3.6 0 1115.6 12 3.6 3.6 0 0112 15.6z'});
+const SXs={};const art_=art;
+const dk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const fd_=s=>{s=s|0;const h=s/3600|0,m=(s%3600)/60|0;return h?h+'h '+m+'m':m?m+'m':s+'s'};
+const stg=$('#stg');
+/* ---------- defaults ---------- */
+if(!['glass','stage'].includes(D.ui))D.ui='glass';
+if(!D.src)D.src='local';if(typeof D.tilt!='number')D.tilt=1;if(D.c24==null)D.c24=0;
+const ST=()=>{if(!D.st||typeof D.st!='object')D.st={};const s=D.st;s.tot??=0;s.days??={};if(!Array.isArray(s.hrs)||s.hrs.length!=24)s.hrs=Array(24).fill(0);s.trk??={};s.art??={};s.loc??=0;s.onl??=0;s.since??=Date.now();return s};
+const P_=()=>{if(!D.plat||typeof D.plat!='object')D.plat={};const p=D.plat;p.links??={};p.last??='';p.chk??={};return p};
+/* ---------- offline awareness ---------- */
+function netUI(){const on=navigator.onLine;document.documentElement.dataset.net=on?'on':'off';const h=`<i class="pd ${on?'ok':'warn'}"></i>${on?'Offline-ready':'Offline mode'}`;['#net','#snet'].forEach(s=>{const e=$(s);if(e)e.innerHTML=h})}
+addEventListener('online',()=>{netUI();sxui();toast('Back online');if(V.n=='web')render()});
+addEventListener('offline',()=>{netUI();sxui();toast("You're offline. Your library, lyrics and stats keep working.");if(V.n=='web')render()});
+/* ---------- listening stats ---------- */
+let acc=0,last=Date.now(),tc=0,lday='';
+setInterval(()=>{const n=Date.now(),dt=Math.min(5,(n-last)/1000);last=n;if(M.paused||!D.cur||M.readyState<3)return;const t=T.get(D.cur);if(!t)return;
+acc+=dt;const sec=acc|0;if(!sec)return;acc-=sec;const s=ST(),dd=new Date(),d=dk(dd),h=dd.getHours();
+if(d!=lday){lday=d;const cut=dk(new Date(Date.now()-150*864e5));Object.keys(s.days).forEach(k=>k<cut&&delete s.days[k])}
+s.tot+=sec;s.days[d]=(s.days[d]||0)+sec;s.hrs[h]+=sec;s.trk[t.id]=(s.trk[t.id]||0)+sec;const a=t.artist||'Unknown artist';s.art[a]=(s.art[a]||0)+sec;
+t.blob?s.loc+=sec:s.onl+=sec;if(++tc%15==0)save()},1000);
+const streak=s=>{let n=0;const d=new Date();if((s.days[dk(d)]||0)<60)d.setDate(d.getDate()-1);while((s.days[dk(d)]||0)>=60){n++;d.setDate(d.getDate()-1)}return n};
+function stats(){const s=ST(),keys=[];for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);keys.push(d)}
+const vals=keys.map(d=>s.days[dk(d)]||0),mx=Math.max(60,...vals),hm=Math.max(60,...s.hrs),ph=s.hrs.indexOf(Math.max(...s.hrs));
+const top=Object.entries(s.trk).filter(([id])=>T.has(id)).sort((a,b)=>b[1]-a[1]).slice(0,5),arts=Object.entries(s.art).sort((a,b)=>b[1]-a[1]).slice(0,5);
+const plays=Object.values(D.plays).reduce((a,b)=>a+b,0),act=Object.keys(s.days).filter(k=>s.days[k]>=60).length,sh=s.loc+s.onl?Math.round(s.loc/(s.loc+s.onl)*100):100;
+const hr=h=>(h%12||12)+(h<12?' AM':' PM');SXs.stat=top.map(x=>x[0]);
+const ins=[];
+if(s.tot>=60){ins.push(`You listen most around <b>${hr(ph)}</b>.`);if(arts[0])ins.push(`Top artist: <b>${esc(arts[0][0])}</b> with ${fd_(arts[0][1])} listened.`);
+const mp=Object.entries(D.plays).filter(([id])=>T.has(id)).sort((a,b)=>b[1]-a[1])[0];if(mp)ins.push(`Most replayed: <b>${esc(T.get(mp[0]).title)}</b> (${mp[1]} play${mp[1]>1?'s':''}).`);
+if(act)ins.push(`On days you listen, you average <b>${fd_(Object.values(s.days).filter(v=>v>=60).reduce((a,b)=>a+b,0)/act)}</b>.`);
+ins.push(`<b>${sh}%</b> of your listening came from your offline library.`);const sk=streak(s);if(sk>1)ins.push(`You are on a <b>${sk}-day</b> listening streak.`)}
+else ins.push('Play some music and your insights appear here. Stats are stored on this device only.');
+return`<h1>Listening Stats</h1><div class="sub">Private, stored in this browser. <button class="btn" data-a="strst">Reset stats</button></div>
+<div class="stt"><div class="tile"><b>${fd_(s.tot)}</b><span>Total listening</span></div><div class="tile"><b>${fd_(s.days[dk(new Date())]||0)}</b><span>Today</span></div><div class="tile"><b>${streak(s)}</b><span>Day streak</span></div><div class="tile"><b>${plays}</b><span>Track plays</span></div><div class="tile"><b>${lib().length}</b><span>Tracks in library</span></div><div class="tile"><b>${sh}%</b><span>From offline library</span></div></div>
+<section class="card"><h3>Insights</h3><ul class="ins">${ins.map(x=>`<li>${x}</li>`).join('')}</ul></section>
+<section class="card"><h3>Last 14 days</h3><div class="st-bars">${keys.map((d,i)=>`<div class="st-c${vals[i]==Math.max(...vals)&&vals[i]>0?' pk':''}" title="${d.toLocaleDateString()}: ${fd_(vals[i])}"><div class="st-w"><i style="height:${Math.max(2,vals[i]/mx*100)}%"></i></div><span>${d.getDate()}</span></div>`).join('')}</div></section>
+<section class="card"><h3>When you listen</h3><div class="st-bars">${s.hrs.map((v,h)=>`<div class="st-c${h==ph&&v>0?' pk':''}" title="${hr(h)}: ${fd_(v)}"><div class="st-w"><i style="height:${Math.max(2,v/hm*100)}%"></i></div><span>${h%3?'':h}</span></div>`).join('')}</div></section>
+<div class="cols2"><section class="card"><h3>Top tracks</h3><div data-list="stat">${top.length?top.map(([id,v])=>{const t=T.get(id);return`<div class="sr" data-a="splay" data-id="${id}">${art_(t)}<div class="ti"><b>${esc(t.title)}</b><span>${esc(t.artist||'Unknown artist')}</span></div><span class="du">${fd_(v)}</span></div>`}).join(''):'<div class="sx-empty">Nothing yet.</div>'}</div></section>
+<section class="card"><h3>Top artists</h3>${arts.length?arts.map(([n,v])=>`<div style="padding:6px 0"><div style="display:flex;justify-content:space-between;gap:10px"><b style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(n)}</b><span class="du">${fd_(v)}</span></div><div class="sbar"><i style="width:${v/arts[0][1]*100}%"></i></div></div>`).join(''):'<div class="sx-empty">Nothing yet.</div>'}</section></div>`}
+/* ---------- music sources ---------- */
+const PL={local:{n:'Local (Offline IndexedDB)',s:'Local'},auto:{n:'Automatic',s:'Auto'},
+spotify:{n:'Spotify',s:'Spotify',host:'open.spotify.com',scheme:q=>'spotify:search:'+q,web:q=>'https://open.spotify.com/search/'+q,home:'https://open.spotify.com/'},
+spotifyweb:{n:'Spotify Web Player',s:'Spotify Web',host:'open.spotify.com',web:q=>'https://open.spotify.com/search/'+q,home:'https://open.spotify.com/'},
+apple:{n:'Apple Music',s:'Apple Music',host:'music.apple.com',scheme:q=>'music://music.apple.com/search?term='+q,web:q=>'https://music.apple.com/search?term='+q,home:'https://music.apple.com/'},
+ytm:{n:'YouTube Music',s:'YT Music',host:'music.youtube.com',web:q=>'https://music.youtube.com/search?q='+q,home:'https://music.youtube.com/'},
+sc:{n:'SoundCloud',s:'SoundCloud',host:'soundcloud.com',web:q=>'https://soundcloud.com/search?q='+q,home:'https://soundcloud.com/'}};
+const PORDER=['local','auto','spotify','spotifyweb','apple','ytm','sc'],PLO=PORDER.map(k=>[k,PL[k].n]);
+const HOSTS={spotify:/(^|\.)spotify\.com$|^spotify\.link$/,spotifyweb:/(^|\.)spotify\.com$|^spotify\.link$/,apple:/(^|\.)music\.apple\.com$/,ytm:/(^|\.)youtube\.com$|^youtu\.be$/,sc:/(^|\.)soundcloud\.com$/};
+const okLink=(k,u)=>{try{const x=new URL(u);return x.protocol=='https:'&&HOSTS[k].test(x.hostname)}catch(e){return false}};
+const resolve=()=>{if(D.src!='auto')return D.src;if(!navigator.onLine)return'local';const p=P_();return p.last&&p.links[p.last]?p.last:'local'};
+function status(k){const p=P_();if(k=='local')return['ok','Ready · works offline'];if(k=='auto'){const r=resolve();return['ok','Now using '+PL[r].s]}
+const lk=p.links[k],c=p.chk[k];if(!navigator.onLine)return['off','Offline'+(lk?' · link saved':'')];
+if(lk)return[c=='bad'?'warn':'ok',c=='bad'?'Linked · unreachable':c=='ok'?'Linked · reachable':'Linked'];return['idle',c=='ok'?'Reachable · no link yet':'Not linked']}
+const sq=()=>{const t=T.get(D.cur),a=$('#sq'),w=$('#wq');return(D.ui=='stage'&&a&&a.value.trim())||(V.n=='web'&&w&&w.value.trim())||Q||(t?[t.artist,t.title].filter(Boolean).join(' '):'')};
+function openWeb(k,q){if(k=='auto')k=resolve();if(k=='local')return toast('Source is Local. Pick a streaming service to search there.');
+if(!navigator.onLine)return toast("You're offline. Local playback still works; try again when connected.");
+const p=P_(),u=q?PL[k].web(encodeURIComponent(q)):PL[k].home;p.last=k;save();const w=window.open(u,'_blank','noopener,noreferrer');if(!w)toast('Pop-up blocked. Allow pop-ups to open '+PL[k].n+'.')}
+function embedUrl(k,u){try{const x=new URL(u),h=x.hostname;
+if(k=='spotify'||k=='spotifyweb'){const m=x.pathname.match(/\/(track|album|playlist|artist|episode|show)\/([A-Za-z0-9]+)/);return m?`https://open.spotify.com/embed/${m[1]}/${m[2]}`:null}
+if(k=='apple')return/music\.apple\.com$/.test(h)?`https://embed.music.apple.com${x.pathname}${x.search}`:null;
+if(k=='ytm'){if(h=='youtu.be')return'https://www.youtube.com/embed/'+x.pathname.slice(1);const v=x.searchParams.get('v'),l=x.searchParams.get('list');return v?'https://www.youtube.com/embed/'+encodeURIComponent(v):l?'https://www.youtube.com/embed/videoseries?list='+encodeURIComponent(l):null}
+if(k=='sc')return'https://w.soundcloud.com/player/?auto_play=false&url='+encodeURIComponent(u)}catch(e){}return null}
+function embed(k){const p=P_(),u=p.links[k];if(!u)return toast('Save a link first');if(!navigator.onLine)return toast('Offline: embedded players need internet. Local playback still works.');
+const e=embedUrl(k,u);if(!e)return toast("This link can't be embedded. Use Open instead.");M.pause();p.last=k;save();$('#embt').textContent=PL[k].n;$('#embo').href=u;$('#embf').src=e;$('#emb').hidden=false}
+function embClose(){$('#embf').src='about:blank';$('#emb').hidden=true}
+function setSrc(k){D.src=k;save();ui();toast('Source: '+PL[k].n+(k=='auto'?' → '+PL[resolve()].s:'')+(k!='local'&&k!='auto'&&!P_().links[k]?'. Add a link in Manage connections.':''));if(!$('#pf').hidden)pfDraw();if(V.n=='set')render()}
+let pfSel='local';
+function pfOpen(k){pfSel=k||(PORDER.includes(D.src)?D.src:'local');pfDraw();$('#pf').hidden=false}
+function pfDraw(){const p=P_(),k=pfSel,pl=PL[k],st=status(k),box=$('#pfb2');if(!box)return;
+const rows=PORDER.map(x=>{const s=status(x);return`<button class="pfr${x==k?' on':''}" data-a="pfsel" data-k="${x}"><i class="pd ${s[0]}"></i><div><b>${esc(PL[x].n)}${D.src==x?' <small>(active)</small>':''}</b><span>${esc(s[1])}</span></div></button>`}).join('');
+let d='';
+if(k=='local')d='<p>Your music lives in this browser (IndexedDB) and plays with zero internet. Aurora always falls back to it, so nothing else can interrupt local playback.</p>';
+else if(k=='auto')d=`<p>Automatic uses Local when you are offline. When online it follows the linked service you used last. Right now: <b>${esc(PL[resolve()].n)}</b>.</p>`;
+else{const lk=p.links[k]||'';d=`<label class="pfl">Link to a profile, playlist, album or track<input id="pfl" type="url" inputmode="url" placeholder="https://${pl.host}/..." value="${esc(lk)}" autocomplete="off"></label>
+<div class="mf" style="flex-wrap:wrap"><button class="btn pri" data-a="pfsave" data-k="${k}">Save link</button>${lk?`<button class="btn" data-a="pfrm" data-k="${k}">Remove</button>`:''}<button class="btn" data-a="pfchk" data-k="${k}">Check connection</button></div>
+<div class="mf" style="flex-wrap:wrap"><button class="btn" data-a="pfopen" data-k="${k}">Open ${esc(pl.s)} ↗</button>${pl.scheme?`<button class="btn" data-a="pfapp" data-k="${k}">Open app</button>`:''}<button class="btn" data-a="pfsearch" data-k="${k}">Search current song ↗</button>${lk?`<button class="btn" data-a="pfembed" data-k="${k}">Show embedded player</button>`:''}</div>
+<p class="scn-note">Browsers cannot stream Spotify, Apple Music, YouTube Music or SoundCloud audio into Aurora's own player (DRM, login walls and CORS). Aurora saves your link, opens searches and deep links, and can show the service's official embedded player; full tracks may need you signed in there. Local playback is never touched.</p>`}
+box.innerHTML=`<div class="pfg">${rows}</div><div class="pfd"><div class="pfh"><b>${esc(pl.n)}</b><span class="tag${st[0]=='ok'?' s':''}">${esc(st[1])}</span></div>${d}<button class="btn${D.src==k?'':' pri'}" data-a="pfuse" data-k="${k}">${D.src==k?'Active source':'Use as source'}</button></div>`}
+/* ---------- liquid glass: press-and-hold + vertical drag ---------- */
+const LQ=$('#lq'),lqI=$('#lq .li'),lqF=$('#lq .lf'),lqV=$('#lq .lv'),lqS=$('#lq .ls');
+const paint=o=>{lqF.style.height=(o.f*100).toFixed(1)+'%';lqV.textContent=o.label;lqS.textContent=o.sub||'';if(o.icon)lqI.innerHTML=ic(o.icon);
+const a=Math.abs(o.over||0),s=1+Math.min(.18,a*.55),w=1-(s-1)*.6;
+if(a>0){LQ.style.transformOrigin=o.over>0?'50% 100%':'50% 0%';LQ.style.transform=`scale(${w.toFixed(3)},${s.toFixed(3)})`}else{LQ.style.transformOrigin='50% 50%';LQ.style.transform='scale(1.025)'}};
+function liquid(el,cfg){if(!el)return;let timer=0,sx=0,sy=0,lx=0,ly=0,pid=-1,on=0,b=null;
+const cancel=()=>{clearTimeout(timer);timer=0};
+const begin=()=>{timer=0;if(Math.hypot(lx-sx,ly-sy)>9)return;b=cfg.begin();if(!b)return;on=1;try{el.setPointerCapture(pid)}catch(e){}el.classList.add('lqh');
+const r=el.getBoundingClientRect(),H=230,cx=cfg.at=='center'?r.left+r.width/2:sx;let top=cfg.at=='center'?r.top+r.height/2-H/2:r.top-H-14;top=Math.max(10,Math.min(innerHeight-H-10,top));
+LQ.style.left=Math.max(10,Math.min(innerWidth-94,cx-42))+'px';LQ.style.top=top+'px';LQ.classList.remove('drag');LQ.classList.add('on');paint(b.m(0));navigator.vibrate&&navigator.vibrate(8)};
+el.addEventListener('pointerdown',e=>{if(e.pointerType=='mouse'&&e.button>0)return;sx=lx=e.clientX;sy=ly=e.clientY;pid=e.pointerId;cancel();timer=setTimeout(begin,cfg.hold||230)});
+addEventListener('pointermove',e=>{if(e.pointerId!=pid)return;lx=e.clientX;ly=e.clientY;if(!on){if(timer&&Math.hypot(lx-sx,ly-sy)>9)cancel();return}e.preventDefault();LQ.classList.add('drag');paint(b.m(sy-ly))},{passive:false});
+const end=e=>{if(e&&e.pointerId!=pid)return;cancel();if(!on)return;on=0;try{el.releasePointerCapture(pid)}catch(x){}el.classList.remove('lqh');LQ.classList.remove('on','drag');LQ.style.transform='';LQ.style.transformOrigin='';cfg.end&&cfg.end();el._sw=Date.now()};
+addEventListener('pointerup',end);addEventListener('pointercancel',end);
+el.addEventListener('click',e=>{if(Date.now()-(el._sw||0)<400){e.stopPropagation();e.preventDefault()}},true);
+el.addEventListener('contextmenu',e=>e.preventDefault())}
+const setVol=f=>{D.vol=+f.toFixed(2);D.muted=0;fx();$('#vol').value=D.vol;const h=ic(!D.vol?'mute':'vol');['#mb','#sdv'].forEach(s=>{const e=$(s);if(e)e.innerHTML=h})};
+const volCfg=at=>({at,icon:'vol',begin:()=>({v0:D.muted?0:D.vol,m(dy){const raw=this.v0+dy/190,f=Math.max(0,Math.min(1,raw));setVol(f);return{f,label:Math.round(f*100)+'%',sub:'Volume',over:raw-f,icon:f?'vol':'mute'}}}),end:()=>save()});
+liquid($('#mb'),volCfg('ptr'));liquid($('#vol'),volCfg('ptr'));liquid($('#sdv'),volCfg('ptr'));liquid($('.stage'),volCfg('center'));
+$$('.seek').forEach(s=>liquid(s,{at:'ptr',icon:'play',begin:()=>{const d=M.duration;if(!isFinite(d)||!d)return null;drag=null;const t0=M.currentTime,spp=Math.max(.25,Math.min(2,d/500));
+return{m(dy){const raw=t0+dy*spp,tg=Math.max(0,Math.min(d,raw));M.currentTime=tg;upd();return{f:tg/d,label:fmt(tg),sub:(tg>=t0?'+':'-')+Math.abs(Math.round(tg-t0))+'s',over:(raw-tg)/(spp*190),icon:'play'}}}},end:()=>save()}));
+/* ---------- 3D stage ---------- */
+function clock(){if(D.ui!='stage')return;const d=new Date();let h=d.getHours();h=D.c24?String(h).padStart(2,'0'):String(h%12||12);const s=h+':'+String(d.getMinutes()).padStart(2,'0'),e=$('#sclk');if(e.textContent!=s)e.textContent=s;
+const ds=d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}).toUpperCase(),g=$('#sdate');if(g.textContent!=ds)g.textContent=ds}
+setInterval(clock,1000);
+function stgLyr(pr,k){const e=$('#slyr');if(!e||D.ui!='stage')return;const t=T.get(D.cur);
+if(!t){e.innerHTML='<div class="sl-l idle"><span class="sw c1" style="--i:0">Aurora</span></div>';return}
+if(!pr||!pr.sync||k<0||!pr.lines[k]){const ws=t.title.split(/\s+/);e.innerHTML=`<div class="sl-l idle v0" dir="auto">${ws.map((w,i)=>`<span class="sw c${i%3}" style="--i:${i}">${esc(w)}</span>`).join(' ')}</div>${t.artist?`<div class="sl-n">${esc(t.artist)}</div>`:''}`;return}
+const txt=pr.lines[k].x||'♪',ws=txt.split(/\s+/).filter(Boolean),n=txt.length,f=n>48?.55:n>30?.68:n>18?.85:n<10?1.25:1;
+e.innerHTML=`<div class="sl-l v${k%4}" dir="auto" style="--f:${f};--rot:${((rnd(k)-.5)*4).toFixed(1)}deg">${ws.map((w,i)=>`<span class="sw c${(k+i)%3}" style="--i:${i}">${esc(w)}</span>`).join(' ')}</div>${pr.lines[k+1]&&pr.lines[k+1].x?`<div class="sl-n" dir="auto">${esc(pr.lines[k+1].x)}</div>`:''}`}
+function cont(){const e=$('#scont');if(!e)return;let ids=D.q.filter(i=>T.has(i)).slice(Math.max(0,D.qi),Math.max(0,D.qi)+9);if(!ids.length)ids=lib().sort((a,b)=>b.added-a.added).slice(0,9).map(t=>t.id);
+const key=ids.join(',')+'|'+D.cur;if(cont.k==key)return;cont.k=key;SXs.cont=ids;
+e.innerHTML=ids.length?ids.map(id=>{const t=T.get(id);return`<div class="sr${id==D.cur?' on':''}" data-a="splay" data-id="${id}">${art_(t)}<div class="ti"><b>${esc(t.title)}</b><span>${esc(t.artist||'Unknown artist')}</span></div></div>`}).join(''):'<div class="sx-empty">Nothing queued yet. Add music or search below.</div>'}
+const openBr=()=>{stg.classList.add('br');browse()},closeBr=()=>{stg.classList.remove('br');const q=$('#sq');q&&q.blur()};
+function browse(){const e=$('#sbr');if(!e||!stg.classList.contains('br'))return;const q=$('#sq').value.trim(),ws=q.toLowerCase().split(/\s+/).filter(Boolean),L0=lib();
+const byPlay=[...L0].sort((a,b)=>(D.plays[b.id]||0)-(D.plays[a.id]||0)||b.added-a.added),res=ws.length?L0.filter(t=>ws.every(x=>hay(t).includes(x))):[],songs=(ws.length?res:byPlay).slice(0,30);
+const ac=new Map();(ws.length?res:byPlay).forEach(t=>{if(t.artist)ac.set(t.artist,(ac.get(t.artist)||0)+1)});const artists=[...ac].sort((a,b)=>b[1]-a[1]).slice(0,8);
+let hero=null;
+if(!ws.length){const t=T.get(D.cur)||songs[0];if(t)hero={k:'song',t,ids:[t.id,...songs.filter(s=>s.id!=t.id).map(s=>s.id)]}}
+else if(res.length){const a=artists[0];if(a&&ws.some(w=>a[0].toLowerCase().includes(w)))hero={k:'artist',name:a[0],t:res.find(t=>t.artist==a[0]),ids:res.filter(t=>t.artist==a[0]).map(t=>t.id)};else hero={k:'song',t:res[0],ids:res.map(t=>t.id)}}
+SXs.hero=hero?hero.ids:[];SXs.songs=songs.map(s=>s.id);
+const pk=resolve(),ol=q.length>=3&&navigator.onLine?webList():[];
+const hh=hero?`<div class="sb-t">Top Results</div><div class="hero">${art_(hero.t)}<h3>${esc(hero.k=='artist'?hero.name:hero.t.title)}</h3><p>${hero.k=='artist'?'Artist · '+hero.ids.length+' song'+(hero.ids.length>1?'s':''):esc(hero.t.artist||'Song')}</p><div class="hb"><button class="btn pri" data-a="sbplay">Play</button><button class="btn" data-a="sbshuf">Shuffle</button></div></div>`:`<div class="sb-t">Top Results</div><div class="hero"><p>${L0.length?'No match in your library.':'Your library is empty.'}</p><div class="hb"><button class="btn pri" data-a="add">Add music</button></div></div>`;
+const ext=q&&pk!='local'?`<button class="btn" data-a="platsearch">Search ${esc(PL[pk].s)} ↗</button>`:'';
+e.innerHTML=`<div class="sb-h">${hh}</div><div class="sb-r">${artists.length?`<div class="sb-t">Artists</div><div class="chips">${artists.map(a=>`<button class="chip" data-a="sart" data-k="${esc(a[0])}">${esc(a[0])}</button>`).join('')}</div>`:''}
+<div class="sb-t">${ws.length?'Top Songs':'Your Top Songs'}<button class="btn pri" data-a="sbplay2">Play</button><button class="btn" data-a="sbshuf2">Shuffle</button>${ext}</div>
+<div data-list="songs">${songs.length?songs.map(t=>`<div class="sr${t.id==D.cur?' on':''}" data-a="splay" data-id="${t.id}">${art_(t)}<div class="ti"><b>${esc(t.title)}</b><span>${esc(t.artist||'Unknown artist')}${t.album?' · '+esc(t.album):''}</span></div><span class="du">${t.url&&!t.dur?'LINK':fmt(t.dur)}</span></div>`).join(''):'<div class="sx-empty">'+(ws.length?'No songs match.':'Add music to see your top songs.')+'</div>'}</div>
+${q.length>=3?`<div class="sb-t">Online${WS.busy?' · searching…':!navigator.onLine?' · offline':''}</div>${ol.length?ol.slice(0,12).map(r=>`<div class="sr${r.id==D.cur?' on':''}" data-w="${r.id}" data-a="${r.ok?'wplay':''}">${art_({id:r.id,title:r.title,cover:null,coverUrl:r.img})}<div class="ti"><b>${esc(r.title)}</b><span>${esc(r.artist||'')} · ${esc(r.ok?r.tag:'Needs internet')}</span></div><div class="rx">${r.ok?`<button class="ib" data-a="wadd" aria-label="Save offline">${ic(T.get(r.id)&&!T.get(r.id).tmp&&T.get(r.id).blob?'check':'save')}</button>`:''}</div></div>`).join(''):`<div class="sx-empty">${navigator.onLine?(WS.busy?'Searching…':'No online results.'):'Offline. Only your library is searched.'}</div>`}`:''}</div>`}
+const stgSoft=()=>{if(D.ui=='stage'&&stg.classList.contains('br'))browse()};
+{const sqI=$('#sq');let dt=0;
+sqI.addEventListener('focus',openBr);
+sqI.addEventListener('input',()=>{openBr();clearTimeout(dt);dt=setTimeout(()=>{const v=sqI.value.trim();if(v.length>=3&&navigator.onLine&&v!=WS.q)webSearch(v)},650)});
+sqI.addEventListener('keydown',e=>{if(e.key=='Escape'){e.stopPropagation();closeBr()}else if(e.key=='Enter'){e.preventDefault();A.sbplay()}});
+stg.addEventListener('pointerdown',e=>{if(stg.classList.contains('br')&&!e.target.closest('#sbr,#sdk,.stg-cont,#menu'))closeBr()});
+stg.addEventListener('pointermove',e=>{if(D.calm||e.pointerType=='touch')return;const r=stg.getBoundingClientRect(),p=$('#stgp'),t=+D.tilt||0;p.style.setProperty('--px',(-(e.clientY/r.height-.5)*5*t).toFixed(2));p.style.setProperty('--py',((e.clientX/r.width-.5)*6*t).toFixed(2))},{passive:true})}
+/* ---------- ui sync ---------- */
+function sxui(){const t=T.get(D.cur),k=D.src,r=resolve(),st=status(k);
+[$('#pfb'),$('#sdsrc')].forEach(b=>{if(!b)return;b.innerHTML=`<i class="pd ${st[0]}"></i><span>${esc(k=='auto'?'Auto'+(r!='local'?' · '+PL[r].s:''):PL[k].s)}</span>`;b.title='Source: '+PL[k].n+' · '+st[1]});
+const pn=$('#pfn');if(pn)pn.textContent='Source: '+PL[k].s;
+const h=ic(D.muted||!D.vol?'mute':'vol'),sv=$('#sdv');if(sv)sv.innerHTML=h;const sg=$('#sdg');if(sg&&!sg.firstChild)sg.innerHTML=ic('gear');
+if(D.ui!='stage')return;
+$('#sdt').textContent=t?t.title:'Nothing playing';$('#sda').textContent=t?t.artist||'':'Add music to begin';if(sxui.id!=D.cur){sxui.id=D.cur;$('#sdart').innerHTML=t?art_(t):''}
+stg.classList.toggle('pz',!!M.paused);cont();clock()}
+/* ---------- settings cards, online row, offline report ---------- */
+function settingsCards(){const st=status(D.src);return`<section class="card" id="ifc"><h3>Interface mode</h3><div class="seg"><button class="${D.ui!='stage'?'on':''}" data-a="uimode" data-k="glass">Aurora Glass Mode</button><button class="${D.ui=='stage'?'on':''}" data-a="uimode" data-k="stage">3D Stage Mode</button></div>
+<label>Stage tilt<input type="range" data-s="tilt" min="0" max="1.5" step=".05" value="${D.tilt}"></label>${chk('c24','24-hour clock on the stage')}
+<div class="sub" style="margin:8px 0 0;font-size:12px">3D Stage Mode: tilted perspective stage, big clock, bold animated lyrics, a Continue Playing list and a floating glass dock with search. Hold and drag the volume or the seek bar on any glass control.</div></section>
+<section class="card"><h3>Music source</h3><label>Active source<select data-s="src">${optv(PLO,D.src)}</select></label><label>Status<span style="display:inline-flex;gap:8px;align-items:center"><i class="pd ${st[0]}"></i>${esc(st[1])}</span></label><div class="sub" style="margin:10px 0 0"><button class="btn pri" data-a="platman">Manage connections</button></div></section>
+<section class="card"><h3>Offline</h3><div id="stq" style="color:var(--mu);line-height:1.7">Checking…</div><div class="sub" style="margin:10px 0 0"><button class="btn" data-a="persist">Keep storage persistent</button></div></section>`}
+async function offAfter(){const e=$('#stq');if(!e)return;let u='n/a',pe='unknown';try{const es=await navigator.storage.estimate();u=(es.usage/1048576).toFixed(1)+' MB used'+(es.quota?' of '+(es.quota/1073741824).toFixed(1)+' GB':'')}catch(x){}
+try{pe=(await navigator.storage.persisted())?'granted':'not granted'}catch(x){}
+const sw=navigator.serviceWorker&&navigator.serviceWorker.controller?'active':'not installed (optional; the page works offline once loaded)';
+e.innerHTML=`Network: <b>${navigator.onLine?'online':'offline'}</b><br>IndexedDB library, lyrics, playlists and settings: <b>${window.indexedDB?'available':'unavailable'}</b><br>Storage: ${esc(u)} · persistent: ${pe}<br>Service Worker: ${sw}`}
+const webRow=()=>{const k=resolve(),st=status(D.src);return`<div class="sub"><span class="net"><i class="pd ${st[0]}"></i>${esc(PL[D.src].s)} · ${esc(st[1])}</span><button class="btn" data-a="platmenu">Source</button>${k!='local'?`<button class="btn" data-a="platsearch">Search ${esc(PL[k].s)} ↗</button>`:''}</div>${navigator.onLine?'':'<div class="sub">You are offline. Showing saved tracks and your last search. Saved tracks play without internet.</div>'}`};
+const saved=()=>lib().filter(t=>t.origin=='online'&&t.blob);
+const savedRow=t=>`<div class="sr${t.id==D.cur?' on':''}" data-a="splay" data-id="${t.id}">${art_(t)}<div class="ti"><b>${esc(t.title)}</b><span>${esc(t.artist||'Unknown artist')} · saved offline</span></div><span class="du">${fmt(t.dur)}</span></div>`;
+/* ---------- hooks into the engine ---------- */
+const _side=side;side=function(pr,k){_side(pr,k);stgLyr(pr,k)};
+const _ui2=ui;ui=function(){_ui2();sxui()};
+const _ld=load;load=function(id,...a){const r=_ld(id,...a);try{cont()}catch(e){}return r};
+const _ap=apply;apply=function(){_ap();const r=document.documentElement;r.dataset.ui=D.ui=='stage'?'stage':'glass';r.style.setProperty('--tilt',+D.tilt||0);if(D.ui=='stage'){clock();cont();stgLyr(lp(D.cur),li)}else{closeBr()}sxui()};
+const _rd=render;render=function(){_rd.apply(this,arguments);if(V.n=='set')offAfter()};
+const _wd=webDraw;webDraw=function(){_wd();
+if(V.n=='web'){const e=$('#wr');if(e&&(!navigator.onLine||!WS.q)){const s=saved();if(s.length){SXs.saved=s.map(t=>t.id);e.insertAdjacentHTML('beforeend',`<div class="sub" style="margin-top:16px"><b>Saved offline</b><span>${s.length} track${s.length>1?'s':''}</span></div><div data-list="saved">${s.map(savedRow).join('')}</div>`)}}
+if(!WS.busy&&WS.q&&Object.keys(WS.by).length){clearTimeout(webDraw.t);webDraw.t=setTimeout(()=>{try{idb('misc','put',{q:WS.q,by:WS.by},'lastweb')}catch(x){}},500)}}
+stgSoft()};
+/* offline-aware search results + one-tap save offline (replaces link-only add) */
+const _wl=webList;webList=function(){const l=_wl();return navigator.onLine?l:l.map(r=>{const t=T.get(r.id);return t&&!t.tmp&&t.blob?r:{...r,ok:false}})};
+wadd=async function(el){const w=el.closest('[data-w]');if(!w)return;const id=w.dataset.w,r=webList().find(x=>x.id==id);if(!r)return;let t=T.get(id);if(t&&!t.tmp&&t.blob)return toast('Already saved offline');
+if(!navigator.onLine)return toast("You're offline. Connect to save this track.");if(!r.ok)return toast("This result can't be saved.");
+el.innerHTML='<span class="spin"></span>';el.disabled=true;
+try{const res=await fetch(r.url);if(!res.ok)throw new Error('HTTP '+res.status);const b=await res.blob();if(b.size<4096)throw new Error('empty');
+const blob=new Blob([b],{type:/^(audio|video)\//.test(b.type)?b.type:'audio/mpeg'});let cover=null;if(r.img){try{const ci=await fetch(r.img);if(ci.ok)cover=await ci.blob()}catch(x){}}
+if(!t){webReg(r);t=T.get(id)}Object.assign(t,{blob,url:'',cover,tmp:0,origin:'online',added:Date.now(),dur:r.dur||t.dur});delete t._r;delete t._h;await idb('tracks','put',t,id);toast('Saved for offline listening')}
+catch(x){if(!t){webReg(r);t=T.get(id)}Object.assign(t,{tmp:0,origin:'online',added:Date.now()});delete t._h;idb('tracks','put',t,id);toast('This source blocks downloads, so it was saved as an online link (needs internet to play).')}
+el.disabled=false;el.innerHTML=ic('check');webDraw();if(V.n=='lib')render()};
+/* ---------- actions ---------- */
+Object.assign(A,{
+uimode:el=>{D.ui=el.dataset.k=='stage'?'stage':'glass';apply();save();if($('#sts').hidden){render()}else{$('#stsb').innerHTML=settings();offAfter();if(D.ui!='stage')$('#sts').hidden=true}toast(D.ui=='stage'?'3D Stage Mode':'Aurora Glass Mode')},
+platmenu:el=>menuAt(el,[...PORDER.map(k=>[(D.src==k?'✓ ':'')+PL[k].n+' · '+status(k)[1],()=>setSrc(k)]),['Manage connections...',()=>setTimeout(()=>pfOpen())]]),
+platman:()=>pfOpen(),pfclose:()=>$('#pf').hidden=true,pfsel:el=>{pfSel=el.dataset.k;pfDraw()},pfuse:el=>setSrc(el.dataset.k),
+pfsave:el=>{const k=el.dataset.k,u=($('#pfl').value||'').trim();if(!u)return toast('Paste a link first');if(!okLink(k,u))return toast(`That doesn't look like a ${PL[k].n} link (https://${PL[k].host}/...)`);
+const p=P_();p.links[k]=u;p.last=k;save();toast('Link saved');pfDraw();sxui()},
+pfrm:el=>{const p=P_();delete p.links[el.dataset.k];delete p.chk[el.dataset.k];if(p.last==el.dataset.k)p.last='';save();pfDraw();sxui();toast('Link removed')},
+pfchk:async el=>{const k=el.dataset.k;if(!navigator.onLine)return toast("You're offline");el.disabled=true;const c=new AbortController(),m=setTimeout(()=>c.abort(),6000),p=P_();
+try{await fetch('https://'+PL[k].host+'/favicon.ico',{mode:'no-cors',cache:'no-store',signal:c.signal});p.chk[k]='ok';toast(PL[k].n+' is reachable')}catch(x){p.chk[k]='bad';toast(PL[k].n+' is unreachable (blocked, slow or offline)')}
+clearTimeout(m);save();pfDraw();sxui()},
+pfopen:el=>openWeb(el.dataset.k,''),pfsearch:el=>openWeb(el.dataset.k,sq()),
+pfapp:el=>{const k=el.dataset.k,u=PL[k].scheme&&PL[k].scheme(encodeURIComponent(sq()));if(!u)return openWeb(k,sq());const a=document.createElement('a');a.href=u;a.click();toast("Trying the app. If nothing opens, it isn't installed: use Open web.")},
+pfembed:el=>embed(el.dataset.k),embclose:embClose,
+platsearch:()=>{const k=resolve();if(k=='local')return toast('Source is Local. Pick a streaming service to search there.');openWeb(k,sq())},
+stset:()=>{$('#stsb').innerHTML=settings();$('#sts').hidden=false;offAfter()},stsclose:()=>$('#sts').hidden=true,
+splay:el=>{const id=el.dataset.id,box=el.closest('[data-list]'),key=box&&box.dataset.list;if(key=='cont'&&D.q.includes(id)){D.qi=D.q.indexOf(id);load(id);return}
+const ids=(key&&SXs[key])||[id];play(ids,Math.max(0,ids.indexOf(id)))},
+sbplay:()=>{if(SXs.hero&&SXs.hero.length)play(SXs.hero,0)},sbshuf:()=>{const h=SXs.hero||[];if(h.length){D.shuffle=1;play(h,Math.random()*h.length|0)}},
+sbplay2:()=>{const h=SXs.songs||[];if(h.length)play(h,0)},sbshuf2:()=>{const h=SXs.songs||[];if(h.length){D.shuffle=1;play(h,Math.random()*h.length|0)}},
+sart:el=>{const i=$('#sq');i.value=el.dataset.k;browse()},
+strst:()=>{if(confirm('Reset all listening stats?')){D.st=null;ST();save();render()}},
+persist:async()=>{try{const ok=await navigator.storage.persist();toast(ok?'Storage will be kept':'Browser declined; storage may be cleared if space runs low')}catch(x){toast('Not supported in this browser')}offAfter()}});
+for(const id of['pf','sts'])$('#'+id).addEventListener('click',e=>{if(e.target.id==id)e.target.hidden=true});
+/* ---------- boot ---------- */
+window.SX={settingsCards,webRow,stats,after:offAfter,
+async boot(){try{if(!localStorage.aurora){const s=await idb('misc','get','settings');if(s){Object.assign(D,JSON.parse(s));FS=new Set(D.fav);if(!['glass','stage'].includes(D.ui))D.ui='glass'}}}catch(e){}
+try{const c=await idb('misc','get','lastweb');if(c&&c.by&&!WS.q){WS.q=c.q;WS.by=c.by}}catch(e){}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}netUI()}};
+})();
 (async()=>{try{(await idb('tracks','getAll')).forEach(t=>T.set(t.id,t));const k=await idb('lyrics','getAllKeys'),v=await idb('lyrics','getAll');k.forEach((x,i)=>L[x]=v[i])}catch(e){toast('Local storage is unavailable; your library will not be saved')}
-try{await bgLoad()}catch(e){}D.q=D.q.filter(i=>T.has(i));if(!T.has(D.cur))D.cur=null;apply();render();if(D.cur){D.qi=Math.max(0,D.q.indexOf(D.cur));load(D.cur,false,D.pos[D.cur])}else ui()})();
+try{await bgLoad()}catch(e){}try{await SX.boot()}catch(e){}D.q=D.q.filter(i=>T.has(i));if(!T.has(D.cur))D.cur=null;apply();render();if(D.cur){D.qi=Math.max(0,D.q.indexOf(D.cur));load(D.cur,false,D.pos[D.cur])}else ui()})();
 </script>
 </body>
 </html>
