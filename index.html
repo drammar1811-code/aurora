@@ -602,6 +602,80 @@ transition:transform .6s cubic-bezier(.34,1.3,.64,1),opacity .4s;box-shadow:0 24
 @media(max-width:820px){.stg-flow{left:4%;right:4%;top:30%;height:30%}.fc{width:min(20vh,140px);transform:translate(-50%,-50%) translateX(calc(var(--o)*72%)) translateZ(calc(var(--a)*-110px)) rotateY(calc(var(--o)*-36deg)) scale(var(--sc,1))}}.wr.v16h{display:none}
 @media (prefers-reduced-motion:reduce){.fc{transition:none}}
 </style>
+<style id="v17">
+/* ===== v17: pointer, transitions, 3D layout, stage lyrics, online ===== */
+.pdg,.pdg *{-webkit-user-select:none!important;user-select:none!important;cursor:grabbing!important}
+#scont,.sb-r,.sb-h,#lyr,#pfb2,#stsb,#view,#wr,.sl-plain,.mbox,.npr,.npl{touch-action:pan-y;overscroll-behavior:contain}
+.stg-flow,.fc,.sl-ln,.sl-off,.stg-dock .ib,.sd-seek,.sd-seek *{touch-action:none;-webkit-user-select:none;user-select:none}
+#stg{-webkit-tap-highlight-color:transparent}
+/* transitions */
+@keyframes v17in{from{opacity:0;transform:scale(1.05);filter:blur(14px)}}
+@keyframes v17out{to{opacity:0;transform:scale(.96);filter:blur(12px)}}
+@keyframes v17up{from{opacity:0;transform:translateY(14px) scale(.985)}}
+@keyframes v17dn{to{opacity:0;transform:translateY(10px) scale(.985)}}
+@keyframes v17fd{from{opacity:0}}@keyframes v17fo{to{opacity:0}}
+@keyframes v17rise{from{opacity:0;translate:0 26px}}
+@keyframes v17flash{0%{color:var(--ac);transform:scale(1.18)}100%{transform:none}}
+html[data-ui=stage] #stg{animation:v17in .6s cubic-bezier(.2,.8,.2,1) backwards}
+html.x-out[data-ui=stage] #stg{animation:v17out .33s cubic-bezier(.4,0,1,1) forwards;pointer-events:none}
+html.x-in #app,html.x-in #bar{animation:v17up .5s cubic-bezier(.2,.8,.2,1) backwards}
+html[data-ui=stage] .stg-clock,html[data-ui=stage] .stg-date{animation:v17rise .7s .08s cubic-bezier(.2,.8,.2,1) backwards}
+html[data-ui=stage] .stg-cont{animation:v17rise .7s .16s cubic-bezier(.2,.8,.2,1) backwards}
+html[data-ui=stage] .stg-flow{animation:v17rise .7s .24s cubic-bezier(.2,.8,.2,1) backwards}
+html[data-ui=stage] .stg-lyr{animation:v17rise .7s .32s cubic-bezier(.2,.8,.2,1) backwards}
+html[data-ui=stage] .stg-dock{animation:v17rise .6s .1s cubic-bezier(.2,.8,.2,1) backwards}
+#view.v17v{animation:v17up .38s cubic-bezier(.2,.8,.2,1) backwards}
+.modal:not([hidden]){animation:v17fd .25s ease backwards}
+.modal:not([hidden]) .mbox{animation:v17up .34s cubic-bezier(.2,.8,.2,1) backwards}
+.modal.v17o{animation:v17fo .22s ease forwards;pointer-events:none}.modal.v17o .mbox{animation:v17dn .22s ease forwards}
+#np.v17t .stage,#np.v17t .npl h2,#np.v17t .npl p,#stg.v17t .sd-now,#stg.v17t .fc.on{animation:v17up .45s cubic-bezier(.2,.8,.2,1) backwards}
+#wr .wr.v17n{animation:v17up .36s cubic-bezier(.2,.8,.2,1) backwards}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-delay:0s!important;transition-duration:.001ms!important;transition-delay:0s!important}}
+html[data-calm=true] *,html[data-calm="1"] *{animation-duration:.001ms!important;animation-delay:0s!important;transition-duration:.001ms!important}
+/* 3D stage: zoned layout, no overlaps */
+#stg .stg-scene{inset:calc(34px + env(safe-area-inset-top,0px)) 0 calc(84px + max(14px,env(safe-area-inset-bottom)))!important;z-index:1}
+#stg .stg-plane{width:min(1120px,calc(100% - 20px));height:min(100%,720px)}
+#stg .stg-date{top:2.5%;z-index:2;transform:translate3d(-50%,0,-60px)}
+#stg .stg-clock{top:6%;transform:translate3d(-50%,0,-110px);font-size:clamp(44px,min(13.5vh,13vw),150px);line-height:.95;z-index:1;max-width:96%}
+#stg .stg-cont{top:23%!important;bottom:3%;left:2.5%;width:min(260px,25%);min-width:180px;max-height:none;z-index:3;min-height:0}
+#stg #scont{flex:1;min-height:0}
+#stg .stg-flow{left:30%;right:3%;top:22%;height:22%;transform:translateZ(60px) rotateY(calc(var(--fy,0)*1deg));z-index:3}
+#stg .fc{top:44%;width:clamp(64px,min(13vh,15vw),150px)}
+#stg .stg-lyr{left:30%;right:3%;top:46%!important;bottom:3%;display:block;gap:0;transform:translate3d(0,0,90px);pointer-events:auto;z-index:4}
+#stg.br .stg-lyr{pointer-events:none}
+#stg .stg-br{transform:translate3d(0,24px,140px);z-index:6;bottom:3%}#stg.br .stg-br{transform:translate3d(0,0,140px)}
+#stg .stg-dock{z-index:8}#stg .stg-net{z-index:8;top:calc(8px + env(safe-area-inset-top,0px))}
+#stg .sd-now{width:clamp(110px,16vw,180px)}#stg .sd-q:focus-within{width:min(290px,48vw)}#stg .sd-seek{min-width:60px}
+@media(max-width:800px){#stg .stg-flow{left:4%;right:4%}#stg .stg-lyr{left:5%;right:5%}#stg .stg-br{left:3%;right:3%;top:3%}}
+@media(max-height:560px){#stg .stg-date,#stg .stg-flow{display:none}#stg .stg-clock{top:1%;font-size:clamp(34px,11vh,80px)}#stg .stg-lyr,#stg .stg-cont{top:20%!important}}
+/* stage lyrics */
+.sl-roll{position:absolute;inset:0;perspective:900px;perspective-origin:50% 50%;transform-style:preserve-3d}
+.sl-ln{position:absolute;left:0;right:0;top:50%;display:flex;justify-content:center;text-align:center;padding:0 2%;cursor:pointer;color:rgba(255,255,255,.82);
+font:800 var(--fs,34px)/1.12 system-ui,"Segoe UI",Roboto,Arial,sans-serif;letter-spacing:-.01em;text-shadow:0 .05em .3em rgba(0,0,0,.85);
+transform:translate3d(0,calc(-50% + var(--d)*var(--lh,70px) + var(--s)*var(--lh,70px)*.24),calc(var(--a)*-70px)) rotateX(calc(var(--d)*-5deg)) scale(calc(1.02 - min(var(--a),3)*.14));
+opacity:max(0,calc(1 - var(--a)*.28));filter:blur(calc(min(var(--a),3)*.6px));
+transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .4s,filter .4s,color .3s}
+.sl-ln.past{color:rgba(255,255,255,.5)}.sl-ln:hover{color:#fff}
+.sl-ln.far{opacity:0;pointer-events:none;filter:none}
+.sl-t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-wrap:balance;max-width:100%;overflow-wrap:anywhere}
+.sl-ln.on{opacity:1;font-weight:900;filter:drop-shadow(0 0 .45em color-mix(in srgb,var(--ac) 75%,transparent));cursor:default}
+.sl-ln.on .sl-t{background:linear-gradient(90deg,color-mix(in srgb,var(--ac) 55%,#fff) var(--p,0%),#fff var(--p,0%));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.sl-off{position:absolute;right:0;top:-4px;z-index:3;display:flex;align-items:center;gap:4px;padding:3px 6px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);font-size:12px;font-weight:700;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.sl-off .ib{width:26px;height:26px;font-size:16px;line-height:1}.sl-off b{min-width:64px;text-align:center;font-variant-numeric:tabular-nums;display:inline-block}.sl-off b.flash{animation:v17flash .4s ease}
+.sl-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:0 4%;min-height:0;overflow:auto}
+.sl-empty .sl-h{font:900 clamp(24px,5vh,48px)/1.05 Impact,"Arial Narrow Bold",system-ui,sans-serif;text-transform:uppercase;overflow-wrap:anywhere}
+.sl-empty span,.sl-empty p{color:var(--mu);margin:0}.sl-act{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.sl-ed{display:flex;flex-direction:column;gap:8px;width:min(520px,100%)}.sl-ed textarea{min-height:90px;border-radius:14px;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.16);padding:10px;font:inherit;resize:vertical}
+.sl-note{position:absolute;left:0;right:0;top:-4px;font-size:12px;color:var(--mu);display:flex;gap:8px;align-items:center}.sl-note .btn{padding:3px 10px;font-size:11px}
+.sl-plain{position:absolute;inset:28px 0 0;overflow:auto;text-align:center;padding:2% 4%;font:700 clamp(18px,3vh,28px)/1.5 system-ui,sans-serif;scrollbar-width:none}.sl-plain p{margin:.2em 0}
+/* online */
+.v17b{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 10px}.v17s{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:5px 10px;border-radius:99px;background:var(--pn2);border:1px solid var(--ln)}
+.v17b .chip.on{background:var(--ac);color:#fff}.v17l{flex-basis:100%;font-size:12px;color:var(--mu)}
+.wr{border-radius:16px;transition:background .2s,transform .2s}.wr:active{transform:scale(.992)}
+.wr .tag.s{background:rgba(61,220,132,.16);color:#3ddc84}.wr.v17p .tag{background:rgba(255,176,32,.16);color:#ffb020}.wr.v17p{opacity:.92}
+.v17st{font-size:11px;font-weight:700;margin-right:6px;white-space:nowrap}.v17st.ok{color:#3ddc84}.v17st.bad{color:#ff5a5f}.v17st.slow,.v17st.wait{color:#ffb020}
+.v17q{font-size:18px;font-weight:700}.v17h{margin-top:10px}
+</style>
 </head>
 <body>
 <div id="app">
@@ -1377,6 +1451,108 @@ if(view)new MutationObserver(()=>{const c=view.querySelector('.v15cf');if(!c||c.
 const l=document.createElement('label');l.className='v16fo';l.innerHTML='<span>Hide 30 s previews in online search</span><input type="checkbox"'+(localStorage.getItem('au_full')=='1'?' checked':'')+'>';
 l.querySelector('input').onchange=e=>{localStorage.setItem('au_full',e.target.checked?'1':'0');hidePrev();toast(e.target.checked?'Previews hidden':'Previews shown')};c.appendChild(l)}).observe(view,{childList:true,subtree:true});
 }catch(e){console.warn('v15',e)}})();
+
+/* ===== v17: pointer-as-mouse, choreographed transitions, stage lyrics, online overhaul ===== */
+(()=>{try{
+const H=document.documentElement,RM=()=>{const c=H.dataset.calm;return matchMedia('(prefers-reduced-motion:reduce)').matches||(!!c&&c!='false'&&c!='0')};
+/* 1. unified pointer scrolling + swipe (finger/pen behave like a mouse drag) */
+const SC='#scont,.sb-r,.sb-h,#lyr,#pfb2,#stsb,#view,#wr,.sl-plain,#sbr,.mbox,.npr,.npl,main,#le';
+let ps=null,lastDrag=0,sw=null;
+const scr=el=>{for(;el&&el!==document.body;el=el.parentElement){if(el.matches&&el.matches(SC)&&el.scrollHeight>el.clientHeight+2){const o=getComputedStyle(el).overflowY;if(o=='auto'||o=='scroll')return el}}return null};
+document.addEventListener('pointerdown',e=>{
+ const f=e.target.closest('.stg-flow');if(f){sw={id:e.pointerId,x:e.clientX,y:e.clientY,f};try{f.setPointerCapture(e.pointerId)}catch(x){}}
+ if(e.pointerType=='mouse'||!e.isPrimary||e.target.closest('input,textarea,select,.seek,#vol,#mb,#sdv,.stage,.stg-flow,.sl-off'))return;
+ const el=scr(e.target);if(el)ps={el,id:e.pointerId,y:e.clientY,t:el.scrollTop,m:0,v:0,ly:e.clientY,lt:e.timeStamp}},{passive:true});
+document.addEventListener('pointermove',e=>{if(!ps||e.pointerId!=ps.id)return;const dy=e.clientY-ps.y;
+ if(!ps.m){if(Math.abs(dy)<8)return;ps.m=1;try{ps.el.setPointerCapture(e.pointerId)}catch(x){}H.classList.add('pdg')}
+ ps.el.scrollTop=ps.t-dy;const dt=e.timeStamp-ps.lt;if(dt>0)ps.v=(ps.ly-e.clientY)/dt;ps.ly=e.clientY;ps.lt=e.timeStamp},{passive:true});
+const pend=e=>{
+ if(sw&&e.pointerId==sw.id){const s=sw;sw=null;try{s.f.releasePointerCapture(e.pointerId)}catch(x){}const dx=e.clientX-s.x,dy=e.clientY-s.y;
+  if(e.type=='pointerup'&&Math.abs(dx)>46&&Math.abs(dx)>Math.abs(dy)*1.2){lastDrag=performance.now();dx<0?A.next():A.prev()}}
+ if(!ps||e.pointerId!=ps.id)return;const s=ps;ps=null;H.classList.remove('pdg');if(!s.m)return;lastDrag=performance.now();
+ try{s.el.releasePointerCapture(e.pointerId)}catch(x){}
+ if(e.type=='pointerup'&&!RM()&&Math.abs(s.v)>.2){let v=s.v*16;const f=()=>{if(Math.abs(v)<.4||ps)return;s.el.scrollTop+=v;v*=.94;requestAnimationFrame(f)};requestAnimationFrame(f)}};
+document.addEventListener('pointerup',pend);document.addEventListener('pointercancel',pend);
+document.addEventListener('click',e=>{if(performance.now()-lastDrag<350){e.stopImmediatePropagation();e.preventDefault()}},true);
+/* 2. transitions: stage <-> glass, views, tracks, modals (always settle to the exact final state) */
+let tx=0,vq=null;
+const _ap=apply;apply=function(){const prev=H.dataset.ui;_ap.apply(this,arguments);const now=H.dataset.ui;
+ if(prev&&prev!=now&&!RM()){const tk=++tx;
+  if(prev=='stage'){H.dataset.ui='stage';H.classList.add('x-out');setTimeout(()=>{if(tk!=tx)return;H.classList.remove('x-out');H.dataset.ui=D.ui=='stage'?'stage':'glass';H.classList.add('x-in');setTimeout(()=>H.classList.remove('x-in'),620)},340)}}
+ if(D.ui=='stage'){try{sl17(lp(D.cur),li)}catch(x){}}};
+const _rd=render;render=function(){const r=_rd.apply(this,arguments);const v=$('#view');
+ if(v&&!RM()&&vq!=V.n){vq=V.n;v.classList.remove('v17v');void v.offsetWidth;v.classList.add('v17v');setTimeout(()=>v.classList.remove('v17v'),440)}return r};
+const _ld=load;load=function(){const r=_ld.apply(this,arguments);if(!RM())[$('#np'),$('#stg')].forEach(e=>{if(!e)return;e.classList.remove('v17t');void e.offsetWidth;e.classList.add('v17t');setTimeout(()=>e.classList.remove('v17t'),520)});return r};
+$$('.modal').forEach(m=>Object.defineProperty(m,'hidden',{configurable:true,get(){return this.hasAttribute('hidden')},set(v){clearTimeout(this._t);
+ if(v){if(this.hasAttribute('hidden')||RM()){this.setAttribute('hidden','');this.classList.remove('v17o');return}this.classList.add('v17o');this._t=setTimeout(()=>{this.setAttribute('hidden','');this.classList.remove('v17o')},230)}
+ else{this.classList.remove('v17o');this.removeAttribute('hidden')}}}));
+/* 3+4. 3D stage lyrics: depth roll, tap-to-seek, karaoke fill, live offset, fallback editor */
+const slE=$('#slyr');
+const fit=()=>{if(!slE.clientHeight)return;const lh=slE.clientHeight/4.4,fs=Math.max(18,Math.min(lh*.52,slE.clientWidth/13,62));slE.style.setProperty('--lh',lh.toFixed(1)+'px');slE.style.setProperty('--fs',fs.toFixed(1)+'px')};
+new ResizeObserver(fit).observe(slE);
+const offTxt=()=>{const ms=Math.round(off()*1000);return(ms>=0?'+':'\u2212')+Math.abs(ms)+' ms'};
+const offUI=()=>{const b=$('#sloff');if(!b)return;const s=offTxt();if(b.textContent!=s){b.textContent=s;b.classList.remove('flash');void b.offsetWidth;b.classList.add('flash')}};
+function emptyLy(t){if(slE.dataset.k=='e:'+t.id&&slE.querySelector('.sl-empty'))return;slE.dataset.k='e:'+t.id;
+ slE.innerHTML=`<div class="sl-empty"><b class="sl-h" dir="auto">${esc(t.title)}</b><span dir="auto">${esc(t.artist||'')}</span><p>No synced lyrics for this track yet.</p><div class="sl-act"><button class="btn pri" data-a="lrclib">Find online</button><button class="btn" data-a="load">Load .lrc</button><button class="btn" data-a="v17ed">Paste / write</button></div><div class="sl-ed" hidden><textarea id="sle" placeholder="Paste synced lyrics ([01:23.45] line) or plain text"></textarea><button class="btn pri" data-a="v17sv">Save lyrics</button></div></div>`}
+A.v17ed=()=>{const d=slE.querySelector('.sl-ed');if(d){d.hidden=!d.hidden;if(!d.hidden)$('#sle').focus()}};
+A.v17sv=()=>{const v=$('#sle').value;if(!v.trim())return toast('Nothing to save');setLy(D.cur,v)};
+function sl17(pr,k){if(D.ui!='stage')return;const t=T.get(D.cur);
+ if(!t){slE.dataset.k='';slE.innerHTML='<div class="sl-empty"><b class="sl-h">Aurora</b><span>Pick a track to start</span></div>';return}
+ if(!pr||!pr.lines.length){emptyLy(t);return}
+ if(!pr.sync){const key='p:'+t.id+':'+pr.lines.length;if(slE.dataset.k!=key||!slE.querySelector('.sl-plain')){slE.dataset.k=key;slE.innerHTML=`<div class="sl-note">Plain lyrics, not synced <button class="btn" data-a="lrclib">Find synced</button></div><div class="sl-plain">${pr.lines.map(l=>`<p dir="auto">${esc(l.x)||'&nbsp;'}</p>`).join('')}</div>`}return}
+ let roll=slE.querySelector('.sl-roll');const key='s:'+t.id+':'+pr.lines.length;
+ if(!roll||slE.dataset.k!=key){slE.dataset.k=key;slE.innerHTML=`<div class="sl-off" title="Lyrics sync offset"><button class="ib" data-a="lo-" aria-label="Lyrics earlier by 100 ms">\u2212</button><b id="sloff"></b><button class="ib" data-a="lo+" aria-label="Lyrics later by 100 ms">+</button></div><div class="sl-roll">${pr.lines.map((l,i)=>`<div class="sl-ln far" data-i="${i}" dir="auto" style="--d:${i};--a:${i};--s:1"><span class="sl-t">${esc(l.x)||'\u266a'}</span></div>`).join('')}</div>`;roll=slE.querySelector('.sl-roll');fit()}
+ const ls=roll.children;for(let i=0;i<ls.length;i++){const d=i-k,a=Math.abs(d),c=ls[i];c.style.setProperty('--d',d);c.style.setProperty('--a',a);c.style.setProperty('--s',Math.sign(d));
+  const cls='sl-ln'+(a>3?' far':'')+(d==0?' on':d<0?' past':'');if(c.className!=cls){c.className=cls;if(d==0)c.style.setProperty('--p','0%')}}
+ offUI();M.paused?pl():kick()}
+slE.addEventListener('click',e=>{if(e.target.closest('[data-a^=lo]')){setTimeout(offUI,40);return}const ln=e.target.closest('.sl-ln');if(!ln||ln.classList.contains('far'))return;const pr=LP[D.cur],l=pr&&pr.lines[+ln.dataset.i];if(!l||l.t==null)return;
+ M.currentTime=Math.max(0,l.t+off());li=-1;upd();if(M.paused)M.play().catch(()=>{})});
+let rf=0;function pl(){rf=0;if(D.ui!='stage')return;const pr=LP[D.cur],on=slE.querySelector('.sl-ln.on');
+ if(pr&&pr.sync&&on){const k=+on.dataset.i,a=pr.lines[k],b=pr.lines[k+1],tt=M.currentTime-off(),end=b?b.t:a.t+4,p=Math.max(0,Math.min(1,(tt-a.t)/Math.max(.3,end-a.t)));on.style.setProperty('--p',(p*100).toFixed(1)+'%')}
+ if(!M.paused)rf=requestAnimationFrame(pl)}
+const kick=()=>{if(!rf&&D.ui=='stage')rf=requestAnimationFrame(pl)};
+M.addEventListener('play',kick);M.addEventListener('seeked',()=>{if(!rf)pl()});
+const _sd=side;side=function(pr,k){_sd.apply(this,arguments);try{sl17(pr,k)}catch(x){console.warn('v17 lyr',x)}};
+/* 5. online overhaul */
+const WT=new Map(),WC=new Map(),seen=new Set();
+const rank=r=>!r.ok?2:(r.tag=='Full track'?0:1);
+const _wl=webList;webList=function(){return _wl().map((r,i)=>[r,i]).sort((a,b)=>rank(a[0])-rank(b[0])||a[1]-b[1]).map(x=>x[0])};
+const _wp=wplay;wplay=function(id){const l=webList(),r=l.find(x=>x.id==id);if(!r||!r.ok)return _wp(id);
+ const full=r.tag=='Full track',g=l.filter(x=>x.ok&&(x.tag=='Full track')==full);g.forEach(webReg);delete T.get(id)._r;play(g.map(x=>x.id),g.findIndex(x=>x.id==id));
+ if(!full)toast('30-second preview only. Pick a "Full track" result for the whole song.')};
+const nq=q=>(q||'').replace(/\s+/g,' ').replace(/\b(official\s+(music\s+)?video|lyrics?|audio|hd|hq|mv)\b/ig,'').replace(/\s+/g,' ').trim();
+const _ws=webSearch;webSearch=async function(q){const raw=(q||'').trim(),n=nq(raw)||raw,key=n.toLowerCase(),c=WC.get(key);
+ if(c&&(Date.now()-c.t<3e5||navigator.onLine===false)){WS.tok++;WS.q=raw;WS.by=c.by;WS.err='';WS.busy=0;WS.slow=0;seen.clear();webDraw();return}
+ seen.clear();const tk=WS.tok+1;await _ws(n);WS.q=raw;if(WS.tok==tk&&!WS.busy&&Object.keys(WS.by).length)WC.set(key,{t:Date.now(),by:WS.by})};
+let dbt;document.addEventListener('input',e=>{if(e.target.id!='wq')return;clearTimeout(dbt);const v=e.target.value.trim();if(v.length<2)return;dbt=setTimeout(()=>{if(v!=WS.q)webSearch(v)},450)});
+document.addEventListener('submit',e=>{if(e.target.id=='wf')clearTimeout(dbt)},true);
+function wtest(id){if(WT.has(id))return;const r=webList().find(x=>x.id==id);if(!r||!r.ok)return;
+ const p=new Promise(res=>{const a=new Audio();let d=0;const fin=s=>{if(d)return;d=1;clearTimeout(tm);a.removeAttribute('src');a.load();res(s)};a.preload='metadata';a.onloadedmetadata=a.oncanplay=()=>fin('ok');a.onerror=()=>fin('bad');const tm=setTimeout(()=>fin('slow'),7000);a.src=r.url});
+ WT.set(id,'wait');p.then(s=>{WT.set(id,s);if(s=='bad')WS.bad.add(id);if(V.n=='web')webDraw()})}
+A.v17full=()=>{localStorage.setItem('au_full',localStorage.getItem('au_full')=='1'?'0':'1');toast(localStorage.getItem('au_full')=='1'?'Showing full tracks only':'Showing previews too');onl()};
+A.wq=el=>{const id=el.closest('[data-w]').dataset.w,r=webList().find(x=>x.id==id);if(!r||!r.ok)return toast("This result can't be queued.");
+ if(!D.cur||!D.q.length)return wplay(id);webReg(r);D.q=D.q.filter(x=>x!=id);const at=Math.max(0,D.q.indexOf(D.cur))+1;D.q.splice(at,0,id);D.qi=D.q.indexOf(D.cur);save();toast('Plays next: '+r.title)};
+function onl(){const e=$('#wr');if(!e||V.n!='web')return;let bar=$('#v17b');if(!bar){bar=document.createElement('div');bar.id='v17b';bar.className='v17b';e.before(bar)}
+ const full=localStorage.getItem('au_full')=='1';
+ bar.innerHTML=WSRC.map(s=>{const r=WS.by[s.n],st=r?(r.length?'ok':'warn'):(WS.busy?'idle':WS.q?'off':'idle');return`<span class="v17s"><i class="pd ${st}"></i>${s.n}${r?' '+r.length:''}</span>`}).join('')+`<button class="chip${full?' on':''}" data-a="v17full">Full tracks only</button><span class="v17l"><b>Full track</b> = whole song · <b>30s preview</b> = short sample only. Full tracks are listed first and verified automatically.</span>`;
+ e.querySelectorAll('.v17h').forEach(x=>x.remove());const rows=[...e.querySelectorAll('.wr[data-w]')],g=r=>r.classList.contains('na')?2:r.querySelector('.tag.s')?0:1,nm=['Full tracks','30-second previews (sample only)','Not playable right now'],cnt=[0,0,0];
+ rows.forEach(r=>{const k=g(r);cnt[k]++;r.classList.toggle('v17p',k==1);const id=r.dataset.w;if(!seen.has(id)){seen.add(id);r.classList.add('v17n')}
+  const rx=r.querySelector('.rx');if(rx&&!r.classList.contains('na'))rx.insertAdjacentHTML('afterbegin','<button class="ib v17q" data-a="wq" aria-label="Play next" title="Play next">+</button>');
+  const s=WT.get(id),tg=r.querySelector('.tag');if(tg&&s&&typeof s=='string'&&!r.classList.contains('na'))tg.insertAdjacentHTML('beforebegin',`<span class="v17st ${s}">${s=='ok'?'\u2713 Verified':s=='bad'?'\u2715 Blocked':s=='wait'?'Testing\u2026':'Slow'}</span>`)});
+ let last=-1;rows.forEach(r=>{const k=g(r);if(k!=last){last=k;const h=document.createElement('div');h.className='sb-t v17h';h.textContent=nm[k]+' ('+cnt[k]+')';r.before(h)}});
+ if(!WS.busy&&navigator.onLine!==false)rows.filter(r=>g(r)==0).slice(0,4).forEach(r=>wtest(r.dataset.w))}
+const _wd=webDraw;webDraw=function(){_wd.apply(this,arguments);try{onl()}catch(x){console.warn('v17 onl',x)}};
+let fb=0;M.addEventListener('playing',()=>{fb=0});
+M.addEventListener('error',()=>{const t=T.get(D.cur);if(!t||!t.tmp||t.blob)return;WS.bad.add(t.id);WT.set(t.id,'bad');
+ const n=s=>(s||'').toLowerCase().trim(),l=webList().filter(r=>r.ok&&r.id!=t.id),alt=l.find(r=>n(r.title)==n(t.title)&&n(r.artist)==n(t.artist))||l.find(r=>r.tag=='Full track')||l[0];
+ if(alt&&fb<2){fb++;toast('That stream is blocked or unavailable. Trying another source\u2026');wplay(alt.id)}else toast('Could not play this stream. Try another result, or Save Offline from a different source.');if(V.n=='web')webDraw()});
+const _wa=wadd;wadd=async function(el){const w=el&&el.closest('[data-w]'),id=w&&w.dataset.w,t0=T.get(id),had=!!(t0&&!t0.tmp&&t0.blob);await _wa.call(this,el);
+ const t=T.get(id);if(!id||had||!t||t.tmp||L[id])return;
+ try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),9000),r=await fetch('https://lrclib.net/api/search?'+new URLSearchParams({track_name:t.title||t.name,artist_name:t.artist||''}),{signal:c.signal});clearTimeout(tm);
+  const j=r.ok?await r.json():[],d=t.dur||0,pick=(j||[]).filter(x=>x.syncedLyrics).sort((a,b)=>Math.abs((a.duration||0)-d)-Math.abs((b.duration||0)-d))[0]||(j||[]).find(x=>x.plainLyrics);
+  if(pick){setLy(id,pick.syncedLyrics||pick.plainLyrics,1);toast('Saved offline: audio, cover and '+(pick.syncedLyrics?'synced lyrics (.lrc)':'lyrics'))}else toast('Saved offline: audio and cover. No lyrics found yet.')}
+ catch(x){toast('Saved offline. Lyrics could not be fetched; use Find online later.')}};
+}catch(e){console.warn('v17',e)}})();
 </script>
 </body>
 </html>
