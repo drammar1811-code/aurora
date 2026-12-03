@@ -491,7 +491,6 @@ box-shadow:var(--sp),0 24px 70px rgba(0,0,0,.5),0 0 50px color-mix(in srgb,var(-
 .ib.lqh{transform:scale(1.22);background:rgba(255,255,255,.16)}
 .seek.lqh::before,.seek.lqh>i{height:13px;border-radius:13px}.seek.lqh>i{box-shadow:0 0 24px var(--ac)}
 .stage.lqh{transform:scale(.975)}
-#mb,#vol,#sdv,.stage,.seek{touch-action:none}
 /* stats */
 .stt{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:14px}
 .tile{padding:16px;border-radius:24px;background:var(--gl),var(--gt);box-shadow:var(--sp);border:1px solid rgba(255,255,255,.1)}
@@ -574,7 +573,6 @@ transform:rotateX(calc(var(--tilt,1)*5deg + var(--px,0)*1deg)) rotateY(calc(var(
 @media(max-width:700px){#net{display:none}html[data-net=off] #net{display:inline-flex}}
 </style>
 <style id="v14">
-#mb,#vol,#sdv,.stage,.seek{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #lq{transition:transform .55s cubic-bezier(.34,1.56,.64,1),opacity .25s,filter .3s}
 #lq.drag{transition:opacity .25s,filter .3s}
 #lq.on{filter:drop-shadow(0 0 22px var(--ac)) saturate(1.25)}
@@ -604,9 +602,6 @@ transition:transform .6s cubic-bezier(.34,1.3,.64,1),opacity .4s;box-shadow:0 24
 </style>
 <style id="v17">
 /* ===== v17: pointer, transitions, 3D layout, stage lyrics, online ===== */
-.pdg,.pdg *{-webkit-user-select:none!important;user-select:none!important;cursor:grabbing!important}
-#scont,.sb-r,.sb-h,#lyr,#pfb2,#stsb,#view,#wr,.sl-plain,.mbox,.npr,.npl{touch-action:pan-y;overscroll-behavior:contain}
-.stg-flow,.fc,.sl-ln,.sl-off,.stg-dock .ib,.sd-seek,.sd-seek *{touch-action:none;-webkit-user-select:none;user-select:none}
 #stg{-webkit-tap-highlight-color:transparent}
 /* transitions */
 @keyframes v17in{from{opacity:0;transform:scale(1.05);filter:blur(14px)}}
@@ -675,6 +670,16 @@ transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .4s,filter .4s,color 
 .wr .tag.s{background:rgba(61,220,132,.16);color:#3ddc84}.wr.v17p .tag{background:rgba(255,176,32,.16);color:#ffb020}.wr.v17p{opacity:.92}
 .v17st{font-size:11px;font-weight:700;margin-right:6px;white-space:nowrap}.v17st.ok{color:#3ddc84}.v17st.bad{color:#ff5a5f}.v17st.slow,.v17st.wait{color:#ffb020}
 .v17q{font-size:18px;font-weight:700}.v17h{margin-top:10px}
+/* ===== V18: one touch policy =====
+   controls that own the gesture (volume/seek) -> none; big surfaces and every scroll container -> native pan (pan-x pan-y);
+   coverflow -> pan-y (horizontal swipe is ours, vertical still scrolls); buttons/lines -> manipulation (tap + pan, no double-tap zoom) */
+#mb,#vol,#sdv,.seek,.sd-seek,.sd-seek *{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.stage{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#scont,.sb-r,.sb-h,#lyr,#pfb2,#stsb,#view,#wr,#smb,#lfr,#le,.sl-plain,.sl-empty,.mbox,.npr,.npl,#nav,.lh{touch-action:pan-x pan-y;overscroll-behavior:contain}
+.stg-flow,.fc{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.fc,.fc *{-webkit-user-drag:none}
+.sl-ln,.sl-off,.sl-off *,.stg-dock .ib{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#stg{overscroll-behavior:contain}
 </style>
 </head>
 <body>
@@ -800,7 +805,7 @@ const settings=()=>{const all={...PRE,...D.custom};return`<h1>Settings</h1>${win
 <section class="card"><h3>Playback</h3><label>Jump interval (seconds)<select data-s="jump">${opt([5,10,15,30],D.jump)}</select></label>${chk('comp','Loudness leveling')}<label>Balance<input type="range" data-s="pan" min="-1" max="1" step=".05" value="${D.pan}"></label></section>
 <section class="card"><h3>Equalizer</h3><label>Preset<select id="eqp">${opt(Object.keys(all),D.eqn)}${D.eqn=='Custom'?'<option selected>Custom</option>':''}</select></label><div class="eq">${D.eq.map((g,i)=>`<div class="eb"><input class="v" type="range" data-e="${i}" min="-12" max="12" step=".5" value="${g}" aria-label="${EQL[i]} Hz"><span>${EQL[i]}</span></div>`).join('')}</div><div class="sub" style="margin:12px 0 0"><button class="btn" data-a="eqsave">Save as preset</button><button class="btn" data-a="eqdel">Delete preset</button></div></section>
 <section class="card"><h3>Backup</h3><div class="sub" style="margin:0"><button class="btn" data-a="exp">Export JSON</button><button class="btn" data-a="imp">Import JSON</button></div><div class="sub" style="margin:10px 0 0;font-size:12px">Backups hold playlists, favorites, lyrics, settings and play counts. Audio files stay in this browser; re-add files to match saved lyrics automatically.</div></section>
-<section class="card"><h3>App</h3><label>Version<b>13</b></label><div class="sub" style="margin:10px 0 0"><button class="btn" data-a="force">Force update</button></div><div class="sub" style="margin:8px 0 0;font-size:12px">Clears the app cache and reloads the latest files. Your library, playlists and lyrics are kept.</div></section>
+<section class="card"><h3>App</h3><label>Version<b>18</b></label><div class="sub" style="margin:10px 0 0"><button class="btn" data-a="force">Force update</button></div><div class="sub" style="margin:8px 0 0;font-size:12px">Clears the app cache and reloads the latest files. Your library, playlists and lyrics are kept.</div></section>
 <section class="card" id="support"><h3>Support Aurora</h3><div style="color:var(--mu);line-height:1.6">Aurora is free for everyone, with no limits and no premium tier. If you enjoy it and feel like chipping in, you can, but there is never any pressure.</div>${/^https:\/\//.test(DONATE_URL)?`<div class="sub" style="margin:12px 0 0"><a class="btn" href="${esc(DONATE_URL)}" target="_blank" rel="noopener noreferrer">♡ Support (optional)</a></div>`:''}</section>
 <section class="card"><h3>Keyboard shortcuts</h3><div class="ks">${KS.map(([k,n])=>`<span><kbd>${k}</kbd> ${n}</span>`).join('')}</div></section>`};
 const KS=[['Space','Play / pause'],['← →','Seek by jump interval'],['Shift ← →','Previous / next'],['↑ ↓','Volume'],['M','Mute'],['L','Lyrics view'],['/','Search'],['F','Favorite'],['S','Shuffle'],['R','Repeat'],['A','Set A-B loop'],['[ ]','Speed down / up'],['N','Now playing'],['?','Shortcuts']];
@@ -1034,16 +1039,24 @@ const ly=e.target.closest('#lyr p[data-t]');if(ly){M.currentTime=Math.max(0,+ly.
 if(e.target.closest('[data-sup]')){go('set');$('#support')?.scrollIntoView({behavior:'smooth'});return}
 const nv=e.target.closest('[data-v]');if(nv){go(nv.dataset.v);return}const gc=e.target.closest('[data-g]');if(gc){go(V.n,gc.dataset.g);return}const pc=e.target.closest('[data-pl]');if(pc){go('pl',pc.dataset.pl);return}
 const el=e.target.closest('[data-a]'),row=e.target.closest('.row');if(el){const f=A[el.dataset.a];f&&f(el,row?.dataset.id,+row?.dataset.i,row);return}const wr=e.target.closest('.wr');if(wr){wplay(wr.dataset.w);return}if(row)play(V.ids,+row.dataset.i)});
-/* seek bar: pointer drag, click, touch, hover preview */
+/* V18 pointer layer: seek drag + gesture bookkeeping. No capture on containers, no global click eater; GG is shared with liquid and the coverflow swipe. */
+const GG=window.GG={id:-1,t:null,lqUsed:0};
+document.addEventListener('pointerdown',e=>{if(e.isPrimary){GG.id=e.pointerId;GG.t=e.target}},{capture:true,passive:true});
 let drag=null;const pos=(e,s)=>{const r=s.getBoundingClientRect();return Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))};
-document.addEventListener('pointerdown',e=>{const s=e.target.closest('.seek');if(!s||!isFinite(M.duration)||!M.duration)return;drag=s;s.setPointerCapture(e.pointerId);M.currentTime=pos(e,s)*M.duration;upd()});
-document.addEventListener('pointermove',e=>{const s=e.target.closest('.seek');if(s){const u=s.querySelector('u'),p=pos(e,s);u.style.left=p*100+'%';u.textContent=fmt(p*(M.duration||0))}if(drag&&isFinite(M.duration)&&M.duration){M.currentTime=pos(e,drag)*M.duration;upd()}});
-document.addEventListener('pointerup',()=>drag=null);
+const seekTo=(e,s)=>{if(isFinite(M.duration)&&M.duration){M.currentTime=pos(e,s)*M.duration;upd()}};
+const seekEnd=e=>{if(!drag||e.pointerId!=drag.id)return;try{drag.s.releasePointerCapture(e.pointerId)}catch(x){}drag=null};
+document.addEventListener('pointerdown',e=>{if(!e.isPrimary||(e.pointerType=='mouse'&&e.button>0)||!e.target.closest)return;const s=e.target.closest('.seek');if(!s||!isFinite(M.duration)||!M.duration)return;drag={s,id:e.pointerId};try{s.setPointerCapture(e.pointerId)}catch(x){}seekTo(e,s)});
+document.addEventListener('pointermove',e=>{const dr=drag&&e.pointerId==drag.id?drag:null,s=dr?dr.s:(e.pointerType=='mouse'&&e.target.closest?e.target.closest('.seek'):null);if(s){const u=s.querySelector('u'),p=pos(e,s);if(u){u.style.left=p*100+'%';u.textContent=fmt(p*(M.duration||0))}}if(dr)seekTo(e,dr.s)});
+document.addEventListener('pointerup',seekEnd);document.addEventListener('pointercancel',seekEnd);
 /* keyboard */
 const KB={' ':toggle,ArrowLeft:e=>e.shiftKey?step(-1):jump(-D.jump),ArrowRight:e=>e.shiftKey?step(1):jump(D.jump),ArrowUp:()=>vol(.05),ArrowDown:()=>vol(-.05),m:mute,l:()=>{if(np.hidden)npo(1);else if(matchMedia('(max-width:900px)').matches)A.lyrtab();else np.classList.toggle('lf')},'/':()=>$(D.ui=='stage'?'#sq':V.n=='web'?'#wq':'#q').focus(),f:()=>fav(D.cur),s:shuf,r:rep,a:abBtn,n:()=>npo(),'?':()=>{go('set')},'[':()=>setSpd(D.speed-.25),']':()=>setSpd(D.speed+.25),Escape:()=>{$('#menu').hidden=true;if(!$('#lf').hidden){$('#lf').hidden=true;return}npo(0)}};
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target;if(/INPUT|TEXTAREA|SELECT/.test(t.tagName)&&!(e.key=='Escape'||(t.type=='range'&&e.key==' ')))return;const k=e.key.length==1?e.key.toLowerCase():e.key,f=KB[k];if(f){e.preventDefault();if(t.tagName=='BUTTON')t.blur();f(e)}});
 /* swipe down closes Now Playing */
-let ty=0;np.addEventListener('touchstart',e=>ty=e.touches[0].clientY,{passive:true});np.addEventListener('touchend',e=>{if(!e.target.closest('#lyr,textarea,.seek')&&e.changedTouches[0].clientY-ty>110)npo(0)},{passive:true});
+/* swipe down closes Now Playing: only from a non-interactive, non-scrolled spot, mostly vertical, and never after a liquid hold-drag */
+let ty=0,tx=0,tk=0;const NOSW='#lyr,textarea,input,select,.seek,#vol,#mb,#sdv,.sl-off,.mbox,#menu';
+const scrolled=el=>{for(;el&&el!==np;el=el.parentElement){if(el.scrollHeight>el.clientHeight+2&&el.scrollTop>0)return true}return false};
+np.addEventListener('touchstart',e=>{const t=e.touches[0];ty=t.clientY;tx=t.clientX;GG.lqUsed=0;tk=e.touches.length==1&&!e.target.closest(NOSW)&&!scrolled(e.target)},{passive:true});
+np.addEventListener('touchend',e=>{if(!tk||GG.lqUsed)return;tk=0;const t=e.changedTouches[0],dy=t.clientY-ty,dx=t.clientX-tx;if(dy>110&&dy>Math.abs(dx)*1.5)npo(0)},{passive:true});
 /* drag and drop (files and folders) */
 const walk=async en=>{if(en.isFile)return[await new Promise(r=>en.file(r))];const rd=en.createReader(),o=[];let b;do{b=await new Promise(r=>rd.readEntries(r));for(const c of b)o.push(...await walk(c))}while(b.length);return o};
 let dc=0;addEventListener('dragenter',e=>{e.preventDefault();dc++;$('#drop').classList.add('on')});addEventListener('dragleave',()=>{if(--dc<=0){dc=0;$('#drop').classList.remove('on')}});addEventListener('dragover',e=>e.preventDefault());
@@ -1270,16 +1283,19 @@ const LQ=$('#lq'),lqI=$('#lq .li'),lqF=$('#lq .lf'),lqV=$('#lq .lv'),lqS=$('#lq 
 const paint=o=>{lqF.style.height=(o.f*100).toFixed(1)+'%';lqV.textContent=o.label;lqS.textContent=o.sub||'';if(o.icon)lqI.innerHTML=ic(o.icon);
 const a=Math.abs(o.over||0),s=1+Math.min(.18,a*.55),w=1-(s-1)*.6;
 if(a>0){LQ.style.transformOrigin=o.over>0?'50% 100%':'50% 0%';LQ.style.transform=`scale(${w.toFixed(3)},${s.toFixed(3)})`}else{LQ.style.transformOrigin='50% 50%';LQ.style.transform='scale(1.025)'}};
-function liquid(el,cfg){if(!el)return;let timer=0,sx=0,sy=0,lx=0,ly=0,pid=-1,on=0,b=null;
+function liquid(el,cfg){if(!el)return;let timer=0,sx=0,sy=0,lx=0,ly=0,pid=-1,on=0,b=null,blk=0;
 const cancel=()=>{clearTimeout(timer);timer=0};
-const begin=()=>{timer=0;if(Math.hypot(lx-sx,ly-sy)>9)return;b=cfg.begin();if(!b)return;on=1;try{el.setPointerCapture(pid)}catch(e){}el.classList.add('lqh');
+const begin=()=>{timer=0;if(Math.hypot(lx-sx,ly-sy)>9)return;b=cfg.begin();if(!b)return;on=1;GG.lqUsed=1;try{el.setPointerCapture(pid)}catch(e){}el.classList.add('lqh');
 const r=el.getBoundingClientRect(),H=230,cx=cfg.at=='center'?r.left+r.width/2:sx;let top=cfg.at=='center'?r.top+r.height/2-H/2:r.top-H-14;top=Math.max(10,Math.min(innerHeight-H-10,top));
 LQ.style.left=Math.max(10,Math.min(innerWidth-94,cx-42))+'px';LQ.style.top=top+'px';LQ.classList.remove('drag');LQ.classList.add('on');paint(b.m(0));navigator.vibrate&&navigator.vibrate(8)};
-el.addEventListener('pointerdown',e=>{if(e.pointerType=='mouse'&&e.button>0)return;sx=lx=e.clientX;sy=ly=e.clientY;pid=e.pointerId;cancel();timer=setTimeout(begin,cfg.hold||230)});
+el.addEventListener('pointerdown',e=>{if(!e.isPrimary||(e.pointerType=='mouse'&&e.button>0))return;blk=0;sx=lx=e.clientX;sy=ly=e.clientY;pid=e.pointerId;cancel();timer=setTimeout(begin,cfg.hold||230)});
 addEventListener('pointermove',e=>{if(e.pointerId!=pid)return;lx=e.clientX;ly=e.clientY;if(!on){if(timer&&Math.hypot(lx-sx,ly-sy)>9)cancel();return}e.preventDefault();LQ.classList.add('drag');paint(b.m(sy-ly))},{passive:false});
-const end=e=>{if(e&&e.pointerId!=pid)return;cancel();if(!on)return;on=0;try{el.releasePointerCapture(pid)}catch(x){}el.classList.remove('lqh');LQ.classList.remove('on','drag');LQ.style.transform='';LQ.style.transformOrigin='';cfg.end&&cfg.end();el._sw=Date.now()};
-addEventListener('pointerup',end);addEventListener('pointercancel',end);
-el.addEventListener('click',e=>{if(Date.now()-(el._sw||0)<400){e.stopPropagation();e.preventDefault()}},true);
+const end=e=>{if(e&&e.pointerId!=pid)return;cancel();if(!on){pid=-1;return}on=0;try{el.releasePointerCapture(pid)}catch(x){}pid=-1;el.classList.remove('lqh');LQ.classList.remove('on','drag');LQ.style.transform='';LQ.style.transformOrigin='';cfg.end&&cfg.end();blk=Date.now()};
+addEventListener('pointerup',end);addEventListener('pointercancel',end);el.addEventListener('lostpointercapture',end);
+/* swallow only the click that closes THIS hold-drag, once */
+el.addEventListener('click',e=>{if(blk&&Date.now()-blk<350){blk=0;e.stopPropagation();e.preventDefault()}else blk=0},true);
+/* while the capsule is active the finger must not scroll the page (needed where touch-action is pan-y, e.g. .stage) */
+el.addEventListener('touchmove',e=>{if(on&&e.cancelable)e.preventDefault()},{passive:false});
 el.addEventListener('contextmenu',e=>e.preventDefault())}
 const setVol=f=>{D.vol=+f.toFixed(2);D.muted=0;fx();$('#vol').value=D.vol;const h=ic(!D.vol?'mute':'vol');['#mb','#sdv'].forEach(s=>{const e=$(s);if(e)e.innerHTML=h})};
 const volCfg=at=>({at,icon:'vol',begin:()=>({v0:D.muted?0:D.vol,m(dy){const raw=this.v0+dy/190,f=Math.max(0,Math.min(1,raw));setVol(f);return{f,label:Math.round(f*100)+'%',sub:'Volume',over:raw-f,icon:f?'vol':'mute'}}}),end:()=>save()});
@@ -1452,28 +1468,21 @@ const l=document.createElement('label');l.className='v16fo';l.innerHTML='<span>H
 l.querySelector('input').onchange=e=>{localStorage.setItem('au_full',e.target.checked?'1':'0');hidePrev();toast(e.target.checked?'Previews hidden':'Previews shown')};c.appendChild(l)}).observe(view,{childList:true,subtree:true});
 }catch(e){console.warn('v15',e)}})();
 
-/* ===== v17: pointer-as-mouse, choreographed transitions, stage lyrics, online overhaul ===== */
+/* ===== v17 (pointer layer rewritten in V18): coverflow swipe, choreographed transitions, stage lyrics, online overhaul ===== */
 (()=>{try{
 const H=document.documentElement,RM=()=>{const c=H.dataset.calm;return matchMedia('(prefers-reduced-motion:reduce)').matches||(!!c&&c!='false'&&c!='0')};
-/* 1. unified pointer scrolling + swipe (finger/pen behave like a mouse drag) */
-const SC='#scont,.sb-r,.sb-h,#lyr,#pfb2,#stsb,#view,#wr,.sl-plain,#sbr,.mbox,.npr,.npl,main,#le';
-let ps=null,lastDrag=0,sw=null;
-const scr=el=>{for(;el&&el!==document.body;el=el.parentElement){if(el.matches&&el.matches(SC)&&el.scrollHeight>el.clientHeight+2){const o=getComputedStyle(el).overflowY;if(o=='auto'||o=='scroll')return el}}return null};
-document.addEventListener('pointerdown',e=>{
- const f=e.target.closest('.stg-flow');if(f){sw={id:e.pointerId,x:e.clientX,y:e.clientY,f};try{f.setPointerCapture(e.pointerId)}catch(x){}}
- if(e.pointerType=='mouse'||!e.isPrimary||e.target.closest('input,textarea,select,.seek,#vol,#mb,#sdv,.stage,.stg-flow,.sl-off'))return;
- const el=scr(e.target);if(el)ps={el,id:e.pointerId,y:e.clientY,t:el.scrollTop,m:0,v:0,ly:e.clientY,lt:e.timeStamp}},{passive:true});
-document.addEventListener('pointermove',e=>{if(!ps||e.pointerId!=ps.id)return;const dy=e.clientY-ps.y;
- if(!ps.m){if(Math.abs(dy)<8)return;ps.m=1;try{ps.el.setPointerCapture(e.pointerId)}catch(x){}H.classList.add('pdg')}
- ps.el.scrollTop=ps.t-dy;const dt=e.timeStamp-ps.lt;if(dt>0)ps.v=(ps.ly-e.clientY)/dt;ps.ly=e.clientY;ps.lt=e.timeStamp},{passive:true});
-const pend=e=>{
- if(sw&&e.pointerId==sw.id){const s=sw;sw=null;try{s.f.releasePointerCapture(e.pointerId)}catch(x){}const dx=e.clientX-s.x,dy=e.clientY-s.y;
-  if(e.type=='pointerup'&&Math.abs(dx)>46&&Math.abs(dx)>Math.abs(dy)*1.2){lastDrag=performance.now();dx<0?A.next():A.prev()}}
- if(!ps||e.pointerId!=ps.id)return;const s=ps;ps=null;H.classList.remove('pdg');if(!s.m)return;lastDrag=performance.now();
- try{s.el.releasePointerCapture(e.pointerId)}catch(x){}
- if(e.type=='pointerup'&&!RM()&&Math.abs(s.v)>.2){let v=s.v*16;const f=()=>{if(Math.abs(v)<.4||ps)return;s.el.scrollTop+=v;v*=.94;requestAnimationFrame(f)};requestAnimationFrame(f)}};
-document.addEventListener('pointerup',pend);document.addEventListener('pointercancel',pend);
-document.addEventListener('click',e=>{if(performance.now()-lastDrag<350){e.stopImmediatePropagation();e.preventDefault()}},true);
+/* 1. coverflow swipe (finger / pen / mouse). Touch scrolling stays native (V18 touch-action policy); nothing here captures the pointer or eats clicks globally. */
+let sw=null,swBlock=0;
+document.addEventListener('pointerdown',e=>{if(!e.isPrimary||(e.pointerType=='mouse'&&e.button>0))return;swBlock=0;const f=e.target.closest&&e.target.closest('.stg-flow');sw=f?{id:e.pointerId,x:e.clientX,y:e.clientY}:null},{passive:true});
+const swEnd=e=>{if(!sw||e.pointerId!=sw.id)return;const s=sw;sw=null;if(e.type!='pointerup')return;const dx=e.clientX-s.x,dy=e.clientY-s.y;
+ if(Math.abs(dx)>46&&Math.abs(dx)>Math.abs(dy)*1.2){swBlock=performance.now()+350;dx<0?A.next():A.prev()}};
+document.addEventListener('pointerup',swEnd);document.addEventListener('pointercancel',swEnd);
+document.addEventListener('dragstart',e=>{if(e.target.closest&&e.target.closest('.stg-flow,.seek'))e.preventDefault()});
+/* a swipe must not also "tap" a cover: swallow the one click that ends it, inside the coverflow only */
+document.addEventListener('click',e=>{const t=e.target;
+ if(swBlock&&t.closest&&t.closest('.stg-flow')){const ok=performance.now()<swBlock;swBlock=0;if(ok){e.stopImmediatePropagation();e.preventDefault();return}}
+ /* modal backdrop closes only when the press also started on the backdrop (not when a drag/selection from the box ends on it) */
+ if(e.detail&&t.matches&&t.matches('.modal,#lf,#pf,#sts,#sm')&&GG.t&&GG.t!==t){e.stopImmediatePropagation();e.preventDefault()}},true);
 /* 2. transitions: stage <-> glass, views, tracks, modals (always settle to the exact final state) */
 let tx=0,vq=null;
 const _ap=apply;apply=function(){const prev=H.dataset.ui;_ap.apply(this,arguments);const now=H.dataset.ui;
